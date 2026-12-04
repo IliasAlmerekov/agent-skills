@@ -25,7 +25,8 @@ installed. Skills not listed here are unchanged and still come from upstream.
 - `code-review` adds a third axis, Bugs. Hunter subagents propose bugs and one
   verifier per hypothesis tries to refute it. A hard baseline of rule
   violations applies unless a repo turns an item off in `CODING_STANDARDS.md`.
-- `triage` adds a `debt` category, numbered acceptance criteria (`AC1`, `AC2`)
+- `triage` opens each ticket with a short plain-language summary of what it is
+  about and what the work requires. It adds a `debt` category, numbered acceptance criteria (`AC1`, `AC2`)
   and a readiness check through the `ask-jev` skill. The agent brief gains
   `Seams under test`, `Decisions` and `Readiness` fields.
 - `grill-with-docs` writes each question in ASD-STE100 Simplified Technical
