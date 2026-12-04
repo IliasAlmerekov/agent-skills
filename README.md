@@ -1,18 +1,29 @@
 # agent-skills
 
-Skills for AI coding agents, forked from Matt Pocock's
-[mattpocock/skills](https://github.com/mattpocock/skills). They work with any
+Skills for AI coding agents. Most are forked from Matt Pocock's
+[mattpocock/skills](https://github.com/mattpocock/skills); `skills/frontend/`
+holds skills of this repo's own. They work with any
 agent that loads `SKILL.md` files, including Claude Code, Codex, Cursor, Cline
 and Amp. Some steps name Claude Code tools such as `AskUserQuestion`,
 `SendMessage` and worktree isolation for subagents. Other agents use their own
 equivalent, or skip the step when they have none.
 
-The eight skills here are modified versions of the upstream skills with the
+The eight skills in `skills/engineering/` are modified versions of the upstream skills with the
 same names. They keep the upstream names so they replace the originals when
 installed. Skills not listed here are unchanged and still come from upstream.
 [UPSTREAM.md](UPSTREAM.md) records the commit each skill was forked from.
 
-## What changed
+## Own skills
+
+- `react-view-layer` keeps React components a passive view: a view model hook
+  owns state and requests, feature code renders project wrappers instead of raw
+  tags or UI-kit components, layout components own the page grid, and `Show`,
+  `LoaderGate` and slots replace nested ternaries, visibility props and prop
+  drilling. It ships an ESLint config for the mechanical rules, a block for the
+  project's `CODING_STANDARDS.md`, and starting implementations of `Show` and
+  `LoaderGate`.
+
+## What changed in the forked skills
 
 - `implement` dispatches the work to an executor subagent instead of writing
   the code itself. It writes the executor a dispatch brief, checks the executor's report
