@@ -29,8 +29,14 @@ Describe **what** the system should do, not **how** to implement it. The agent w
 
 The agent needs to know when it's done. Every agent brief must have concrete, testable acceptance criteria. Each criterion should be independently verifiable.
 
+Number the criteria `AC1`, `AC2`, ... so tests, commits, proofs, review findings and the PR can cite them. Each criterion is one observable behaviour a test or a reviewer can check ("submitting an empty name shows the error and keeps focus"), never an implementation step. A later rewrite keeps each criterion's number; a new criterion takes the next free one.
+
 - **Good:** "Running `gh issue list --label needs-triage` returns issues that have been through initial classification"
 - **Bad:** "Triage should work correctly"
+
+### Rules the brief bends
+
+Check the desired behavior against the repo's documented coding standards. When it breaks a rule (a looser schema, a skipped test, an exempt file), the brief names the rule and adds an acceptance criterion: record the exception where the rule lives, with its reason and the event that ends it. The reviewer reads the standards, not the brief, so an unrecorded exception comes back as a violation.
 
 ### Explicit scope boundaries
 
@@ -41,12 +47,13 @@ State what is out of scope. This prevents the agent from gold-plating or making 
 ```markdown
 ## Agent Brief
 
-**Category:** bug / enhancement
+**Category:** bug / enhancement / debt
 **Summary:** one-line description of what needs to happen
 
 **Current behavior:**
 Describe what happens now. For bugs, this is the broken behavior.
 For enhancements, this is the status quo the feature builds on.
+For debt, this is the pattern, how many places carry it, and the baseline entry or suppression that tolerates it.
 
 **Desired behavior:**
 Describe what should happen after the agent's work is complete.
@@ -58,14 +65,23 @@ Be specific about edge cases and error conditions.
 - Config shape: any new configuration options needed
 
 **Acceptance criteria:**
-- [ ] Specific, testable criterion 1
-- [ ] Specific, testable criterion 2
-- [ ] Specific, testable criterion 3
+- [ ] AC1: Specific, testable criterion 1
+- [ ] AC2: Specific, testable criterion 2
+- [ ] AC3: Specific, testable criterion 3
+
+**Seams under test:** to be agreed
+(`grill-with-docs` replaces this line with one line per public interface `tdd` will test at, each with what it catches.)
+
+**Decisions:** (added by `grill-with-docs`, one line per settled design decision, with links to ADRs and `GLOSSARY.md` entries)
 
 **Out of scope:**
 - Thing that should NOT be changed or addressed in this issue
 - Adjacent feature that might seem related but is separate
+
+**Readiness:** ready-for-agent / needs-grill / needs-info (Jev conf 0.00)
 ```
+
+Triage writes **Seams under test** as `to be agreed`: seams count as agreed only after the user confirms them, which happens in `grill-with-docs` or in `tdd`. Leave out **Decisions** until a grilling session fills it.
 
 ## Examples
 
@@ -93,11 +109,11 @@ and append "..." to indicate truncation.
 - Any function that reads SKILL.md frontmatter and extracts the description
 
 **Acceptance criteria:**
-- [ ] Descriptions under 1024 chars are unchanged
-- [ ] Descriptions over 1024 chars are truncated at the last word boundary
+- [ ] AC1: Descriptions under 1024 chars are unchanged
+- [ ] AC2: Descriptions over 1024 chars are truncated at the last word boundary
       before 1024 chars
-- [ ] Truncated descriptions end with "..."
-- [ ] The total length including "..." does not exceed 1024 chars
+- [ ] AC3: Truncated descriptions end with "..."
+- [ ] AC4: The total length including "..." does not exceed 1024 chars
 
 **Out of scope:**
 - Changing the 1024 char limit itself
@@ -132,11 +148,11 @@ checked for matches.
   and match incoming issues against them by concept similarity
 
 **Acceptance criteria:**
-- [ ] Closing a feature as wontfix creates/updates a file in `.out-of-scope/`
-- [ ] The file includes the decision, reasoning, and link to the closed issue
-- [ ] If a matching `.out-of-scope/` file already exists, the new issue is
+- [ ] AC1: Closing a feature as wontfix creates/updates a file in `.out-of-scope/`
+- [ ] AC2: The file includes the decision, reasoning, and link to the closed issue
+- [ ] AC3: If a matching `.out-of-scope/` file already exists, the new issue is
       appended to its "Prior requests" list rather than creating a duplicate
-- [ ] During triage, existing `.out-of-scope/` files are checked and surfaced
+- [ ] AC4: During triage, existing `.out-of-scope/` files are checked and surfaced
       when a new issue matches a prior rejection
 
 **Out of scope:**
@@ -172,10 +188,10 @@ is untouched when the flag is absent.
 - Reuse the existing serializer the PR already added; don't introduce a second
 
 **Acceptance criteria:**
-- [ ] `triage list --json` emits valid JSON for both success and error cases
-- [ ] Exit codes match the non-JSON command
-- [ ] A test covers the `--json` success output and one error case
-- [ ] Default (non-JSON) output is byte-for-byte unchanged
+- [ ] AC1: `triage list --json` emits valid JSON for both success and error cases
+- [ ] AC2: Exit codes match the non-JSON command
+- [ ] AC3: A test covers the `--json` success output and one error case
+- [ ] AC4: Default (non-JSON) output is byte-for-byte unchanged
 
 **Out of scope:**
 - Adding `--json` to any other command

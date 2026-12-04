@@ -21,6 +21,8 @@ A **seam** is the public boundary you test at: the interface where you observe b
 
 **Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user. No test is written at an unconfirmed seam. You can't test everything, so agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
 
+Test criteria in the ticket's Agent Brief or acceptance list are already agreed seams: write them down and proceed. So is the brief's **Seams under test** list once `grill-with-docs` has filled it; `to be agreed` there means the seams are still open. Ask only about seams the ticket leaves open.
+
 Ask: "What's the public interface, and which seams should we test?" Give each proposed seam a one-line note on what it catches and what it misses.
 
 When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), call the Skill tool with "codebase-design" for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
@@ -34,5 +36,19 @@ When the shape of that interface is itself in question (how deep the module is, 
 ## Rules of the loop
 
 - **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
+- **Prove the red.** Run the new test and show it failing for the expected reason, the assertion, before writing any implementation. An import or syntax error is not red.
+- **Green touches production code only.** If a test looks wrong during green, stop and tell the user. The test stays exactly as written.
+- **Existing assertions are frozen.** Add new tests freely, including to an existing test file. A line of a test that existed before this task changes only with the user's explicit approval, and every such change goes under **Touched tests** in the report. A global `protect-tests` hook enforces the same rule: when it blocks an edit, ask the user.
+- **Name tests after acceptance criteria.** When the brief numbers its criteria, start the test name with the id: `AC2: empty name shows the error`.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
 - **Refactoring is not part of the loop.** It belongs to the review stage (see the `code-review` skill), not the red → green implementation cycle.
+
+## Report
+
+When the work is done, end with a **plain-language report** to the user. Skip it when you run as an executor inside `implement`: the dispatcher reports instead, in this same shape. Write in the user's language, in full plain sentences a newcomer to this code could follow; terse chat styles pause for this report. Five parts, in order:
+
+1. **Problem**: what was wrong or missing before the change, from the user's point of view, before any solution word.
+2. **Solution**: what changed and why that fixes the problem, without jargon the problem part didn't introduce.
+3. **Example**: one concrete case walked through before and after ("a cart with 2 items showed a total of 0; now it shows 24.90").
+4. **Files**: every file touched, one per line, each with a few words on what changed in it.
+5. **Touched tests**: every test that existed before this task and was changed, skipped or deleted, with its path and the user's approval. Write "none" when there are none.

@@ -4,14 +4,74 @@ description: "Implement a piece of work based on a spec or set of tickets."
 disable-model-invocation: true
 ---
 
-Implement the work described by the user in the spec or tickets.
+Implement the work described by the user in the spec or tickets. You are the dispatcher: an executor subagent writes the code, reviewer subagents review it, and you brief, check, and route between them.
 
-If the user passes a ticket reference, fetch it from the issue tracker and state its title before starting. If the reference is ambiguous, ask.
+## 1. Spec and branch
 
-Call the Skill tool with "tdd" where possible, at pre-agreed seams.
+If the user passes a ticket reference, fetch it with the read command in the repo's `docs/agents/issue-tracker.md` and state its title before starting. That command returns the comments too. An Agent Brief comment is the spec: its desired behavior and acceptance criteria outrank the ticket body. If the reference is ambiguous, ask.
 
-Run typechecking regularly, single test files regularly, and the full test suite once at the end.
+Before dispatching, put the work on its own branch: keep the current branch when it is unmerged, not the default branch, and already holds the ticket's prerequisites; otherwise branch from the up-to-date default branch. Follow the repo's branch rules (`AGENTS.md`), including its worktree policy.
 
-Once done, call the Skill tool with "code-review" to review the work.
+Read enough of the code to write the brief. Done when you can name the code paths the spec touches, the existing pattern the change should copy, and the tests that show the house style.
 
-Commit your work to the current branch.
+The executor copies whatever pattern the brief names, so the pattern must be **clean**: it passes the repo's lint and typecheck with no suppression or baseline entry, and breaks nothing in the `code-review` hard baseline. When the nearest pattern is debt, name it in the brief as a trap ("don't copy `X`; copy `Y`"). When no clean pattern exists, tell the user before dispatching.
+
+Pick the **proof** for each acceptance criterion from the kind of change (see **Proof** below), and read `docs/agents/verification.md`: where the tests live, how to start and drive the app, the property-testing library, and the checks a human makes. When the file is missing, ask the user once and offer to write it from the `setup-matt-pocock-skills` template. Done when every criterion has a proof.
+
+## 2. Executor
+
+Spawn one background `general-purpose` agent with `model: "gpt-6.1-terra"` and `reasoning_effort: "medium"` as the executor when running in Codex. The brief is its whole context, so it carries:
+
+- repo path, branch (it stays on it: no new branch, no worktree, no stash), how commands run (e.g. inside the running Docker stack), and the skills to load: the language skills and `tdd`;
+- the spec pointer (the read command), that the Agent Brief is the contract, and which parts are already done elsewhere;
+- the code paths, the pattern to copy, and the test harness to use, by name;
+- the traps you found: debt patterns not to copy, shared call sites that must stay unchanged, adjacent tickets that are out of scope;
+- the acceptance criteria, each covered by a test that goes red on the base code and green after the fix, with the red output recorded;
+- the proof per criterion, the facts from `docs/agents/verification.md`, and the **Proof** section below, pasted in full, plus whether the user asked for artifacts;
+- typecheck and single test files while working, the repo's full verification once at the end;
+- commit rules (message convention, changelog, no attribution), a clean tree, no push;
+- the report: commit hashes, each criterion with its test and its proof result (the proof kind, what was run, what was observed, or `unverified` with the reason), red and green evidence, every verification command with pass/fail, decisions the spec left open, and the **Touched tests** list from `tdd`.
+
+## 3. Check the report against the branch
+
+The report is a claim. Check it with `git log <default>..HEAD`, `git status`, `git diff --check <default>...HEAD`, and the diff of the source files. Done when every claimed commit, file, and fix is on the branch, and every criterion carries a proof result. Tell the user about each `unverified` criterion before review; it counts as not done.
+
+## 4. Review
+
+Call the Skill tool with "code-review", with the default branch as the fixed point, and tell it to run its reviewer subagents with `model: "gpt-6.1-terra"` and `reasoning_effort: "medium"` when running in Codex. Reviewers are fresh agents, never the executor.
+
+Show every axis to the user, then sort the findings: defects, spec gaps and CONFIRMED bugs get fixed, each with the regression test the verifier proposed; each PLAUSIBLE bug and each judgement call you leave gets named with its reason.
+
+## 5. Fixes
+
+Send the findings to fix to the executor with SendMessage, so it keeps its context: each finding, what done looks like, what to leave alone, and the checks to rerun. It commits review fixes as separate commits on the same branch.
+
+Check its report again as in step 3. Fix a leftover too small to brief (a whitespace line) yourself, in its own commit. Done when the tree is clean, `git diff --check` is empty, and verification passed after the last code change.
+
+Report to the user in the shape of the [`tdd` Report](../tdd/SKILL.md#report) section (problem, solution, one example, files), then add the facts only this run has: commits, what each finding became, verification results (each `unverified` criterion named), and how to test the change. Push and open a PR only when asked.
+
+Close the report with a **Review handoff** block, so the user can run a second review in a fresh session that never sees this one:
+
+```
+Review handoff
+Range: <branch>, base <git merge-base origin/main HEAD>, HEAD <sha>
+Spec: <ticket reference or spec path>
+Touched tests: <each pre-existing test file the executor changed, or "none">
+Command: /code-review origin/main, spec: <ticket reference or spec path>
+```
+
+Take the base from the repo's default branch on `origin` when it is not `main`. The block carries only these facts: the second reviewer forms its own view from the diff and the spec.
+
+## Proof
+
+Tests in the red → green loop prove the code; the **proof** shows the change does what the criterion says. Pick it from the kind of change; a change of several kinds takes every proof that applies.
+
+- **User scenario changed** → **runtime proof**. Start the app and walk the scenario the way the user does, through the **Drive** named in `verification.md`: Playwright run by `npx playwright` for a browser UI, a real HTTP request for an API, the command itself for a CLI (stdout, exit code, files written), `tmux send-keys` and `tmux capture-pane` for a TUI, the simulator for a device. Drive `manual` sends the criterion straight to the human check.
+- **Algorithm changed** → **property proof**. Property-based tests over generated inputs, with the property-testing library from `verification.md` (fast-check, Eris, Hypothesis), plus explicit edge cases: empty, one element, the maximum, each boundary, invalid input. These tests are committed.
+- **Refactor, behavior unchanged** → **differential proof**. Run the old and the new implementation on the same generated inputs and assert equal output. The old implementation comes from the default branch and serves only as the oracle.
+
+Runtime and differential scripts live in `<tmpdir>/evidence/<branch>/` and stay out of the repo: the oracle is dead code there. When the repo already uses Playwright, offer the runtime script as an e2e test instead; never add Playwright to the repo for the proof alone.
+
+The proof result is text: per criterion, the proof kind, what was run, and what was observed ("opened `/cart`, added an item, the badge shows 1"; "1,000 generated carts, total equals the sum of lines"). Capture artifacts only when the user asks, at dispatch or later: a screenshot of the end state per UI criterion, a video for a flow longer than 3 steps or an animation, the request and trimmed response for an API criterion. A later request reruns the same script with capture on, so keep the scripts until the PR merges.
+
+When a criterion cannot be proven (the stack won't start, no test login, Drive `manual`), mark it `unverified` with the reason. An `unverified` criterion is not done until the human confirms it in the PR.

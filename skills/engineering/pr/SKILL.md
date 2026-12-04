@@ -9,7 +9,9 @@ metadata:
     url: "https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md"
 ---
 
-Use this template for writing the PR body:
+The repo's own PR format wins: when it has `.github/pull_request_template.md`, or its `AGENTS.md` prescribes a PR body, fill that and skip the template below.
+
+Otherwise, use this template for writing the PR body:
 
 ```markdown
 ## Summary
@@ -18,8 +20,12 @@ Use this template for writing the PR body:
 
 ## Evidence
 
-- **Before:** <screenshot/output/failing test run>
-  **After:** <screenshot/output/passing test run>
+- AC<n> <acceptance criterion>: <proof kind>: <proof result> <artifact link, only when captured>
+- Bug fixed in review: <one-line failure>: covered by <regression test name>
+
+**Human check:**
+
+- [ ] <check from verification.md, or an unverified criterion>
 
 ## Merge Danger
 
@@ -149,6 +155,16 @@ function expandSkill(command: string): string {
 }
 ```
 
+When the diff introduces or changes a state model (3 or more states with transitions), the Summary carries it as a Mermaid `stateDiagram-v2`:
+
+```mermaid
+stateDiagram-v2
+    [*] --> Draft
+    Draft --> Submitted: submit
+    Submitted --> Approved: approve
+    Submitted --> Draft: reject
+```
+
 #### Guidance
 
 Place each visual next to the short text it supports. Keep only the calls, files, props, states, and boundaries needed to answer the user's current question or the options to resolve the current discussion point.
@@ -157,11 +173,15 @@ You may use one of these, you may use several, it is unlikely you will use all o
 
 ### Evidence
 
-Concrete evidence that the change works. Show a before and after.
+Concrete evidence that the change works, one line per acceptance criterion, so the human reviews results rather than lines of code.
 
-Screenshots are S-tier - when the environment is set up for it and the change is visual.
+Each line carries the proof result from the `implement` report: the proof kind (runtime, property, differential) and what was observed. Without an `implement` report, show the test that went red and then green, in pseudocode. An `unverified` criterion is listed as `unverified` with its reason. When the spec numbers its criteria, each line starts with the id (`AC2`), and every criterion gets a line: one with neither a test nor a proof result is `unverified`.
 
-Execution-based evidence is A-tier. Test results, console output. Show the exact test that now fails and passes, using pseudocode.
+When review found CONFIRMED bugs, add one line per bug: the failure in one sentence and the regression test that now covers it.
+
+The human confirms the change. Close Evidence with a **Human check** checklist: the manual checks from `docs/agents/verification.md` that this diff touches, then every `unverified` criterion. The PR is ready to merge when the human has ticked each box.
+
+Screenshots and videos appear only when the user asked for them. `gh` cannot upload images into a PR body, so name the local file paths and tell the user to drag them into the PR.
 
 ### Merge Danger
 

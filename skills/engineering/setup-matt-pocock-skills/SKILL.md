@@ -1,6 +1,6 @@
 ---
 name: setup-matt-pocock-skills
-description: "Configure this repo for the engineering skills: set up its issue tracker, triage label vocabulary, and domain doc layout. Run once before first use of the other engineering skills."
+description: "Configure this repo for the engineering skills: set up its issue tracker, triage label vocabulary, domain doc layout, and verification doc. Run once before first use of the other engineering skills."
 disable-model-invocation: true
 ---
 
@@ -11,6 +11,7 @@ Scaffold the per-repo configuration that the engineering skills assume:
 - **Issue tracker**: where issues live (GitHub by default; local markdown is also supported out of the box)
 - **Triage labels**: the strings used for the five canonical triage roles
 - **Domain docs**: where `GLOSSARY.md` and ADRs live, and the consumer rules for reading them
+- **Verification**: where the tests live, how an agent starts and drives the app, the property-testing library, and the checks a human makes, so `implement` can prove each change
 
 This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
 
@@ -27,6 +28,7 @@ Look at the current repo to understand its starting state. Read whatever exists;
 - `docs/agents/`: does this skill's prior output already exist?
 - `.scratch/`: a sign that a local-markdown issue tracker convention is already in use
 - Is the `triage` skill installed? (a `triage` skill folder alongside this one, or `triage` in your available skills.) This decides whether Section B runs at all.
+- How the app runs: `docker-compose.yml`/`compose.yaml`, `.ddev/`, `Makefile` targets, `package.json` `dev`/`start` scripts, `composer.json` scripts. Also where the tests live (`tests/`, `__tests__`, `*.spec.ts`, `phpunit.xml`), the test commands, and any property-testing library already installed (fast-check, Eris, Hypothesis).
 - Monorepo signals: a `pnpm-workspace.yaml`, a `workspaces` field in `package.json`, or a populated `packages/*` with its own `src/`. These are present only in a genuinely large multi-package repo; their absence means single-context, which is almost every repo.
 
 ### 2. Present findings and ask
@@ -62,12 +64,14 @@ The defaults are the five canonical roles, each label string equal to its name: 
 
 Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files) only when exploration found monorepo signals. Then confirm which layout they want.
 
+**Section D: Verification.** Always runs. Propose the test locations and commands, and for a runnable app the start, URL, and log commands, from what exploration found. Propose the **Drive** from the app's interface: `playwright` for a browser UI, `http` for an API, `cli` for a command-line tool, `tmux` for a TUI, `simulator <command>` for a device with one, `manual` when only a human can operate it. A library with no app has no Run block. Ask the user for what no file reveals: the test login, setup steps (seed data, a cache to clear), and the manual checks a human makes before merge. Done when the user has confirmed every field of [verification.md](./verification.md).
+
 ### 3. Confirm and edit
 
 Show the user a draft of:
 
 - The `## Agent skills` block to add to whichever of `CLAUDE.md` / `AGENTS.md` is being edited (see step 4 for selection rules)
-- The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, and `docs/agents/triage-labels.md` (the last only when `triage` is installed)
+- The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, `docs/agents/triage-labels.md` (only when `triage` is installed), and `docs/agents/verification.md`
 
 Let them edit before writing.
 
@@ -99,6 +103,10 @@ The block:
 ### Domain docs
 
 [one-line summary of layout: "single-context" or "multi-context"]. See `docs/agents/domain.md`.
+
+### Verification
+
+[one-line summary: test command, how the app is driven]. See `docs/agents/verification.md`.
 ```
 
 Include the `### Triage labels` sub-block, and write `docs/agents/triage-labels.md`, only when `triage` is installed and Section B ran. When it isn't, both are omitted.
@@ -112,6 +120,7 @@ Then write the docs files using the seed templates in this skill folder as a sta
 - [issue-tracker-local.md](./issue-tracker-local.md): local-markdown issue tracker
 - [triage-labels.md](./triage-labels.md): label mapping (only if `triage` is installed)
 - [domain.md](./domain.md): domain doc consumer rules + layout
+- [verification.md](./verification.md): tests, how to run and drive the app, manual checks
 
 For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch using the user's description.
 
