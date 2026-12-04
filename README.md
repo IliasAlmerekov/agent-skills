@@ -1,0 +1,50 @@
+# agent-skills
+
+Agent skills for Claude Code and Codex, forked from Matt Pocock's
+[mattpocock/skills](https://github.com/mattpocock/skills).
+
+The eight skills here are modified versions of the upstream skills with the
+same names. They keep the upstream names so they replace the originals when
+installed. Skills not listed here are unchanged and still come from upstream.
+[UPSTREAM.md](UPSTREAM.md) records the commit each skill was forked from.
+
+## What changed
+
+- `implement` dispatches the work to an executor subagent instead of writing
+  the code itself. It writes the executor a brief, checks the executor's report
+  against the branch, runs `code-review` with fresh agents, and sends the fixes
+  back. Each acceptance criterion needs a proof: a runtime run of the user
+  scenario, a property-based test, or a differential test against the old code.
+  The final report ends with a handoff block for a second review in a new session.
+- `code-review` adds a third axis, Bugs. Hunter subagents propose bugs and one
+  verifier per hypothesis tries to refute it. A hard baseline of rule
+  violations applies unless a repo turns an item off in `CODING_STANDARDS.md`.
+- `triage` adds a `debt` category, numbered acceptance criteria (`AC1`, `AC2`)
+  and a readiness check through the `ask-jev` skill. The agent brief gains
+  `Seams under test`, `Decisions` and `Readiness` fields.
+- `grill-with-docs` writes each question in ASD-STE100 Simplified Technical
+  English and updates the issue's agent brief once the decisions are settled.
+- `tdd` treats the brief's test criteria as agreed seams and ends with a
+  plain-language report: problem, solution, example, files, touched tests.
+- `pr` uses the repo's own PR template when it has one, adds a Mermaid state
+  diagram for state model changes, and closes the evidence with a human check
+  list.
+- `retro` also reads the review comments on the session's pull request.
+- `setup-matt-pocock-skills` writes a `docs/agents/verification.md` file that
+  `implement` reads to find the test commands and how to drive the app.
+
+## Dependencies
+
+- `grill-with-docs` calls the upstream `grilling` skill.
+- `triage` calls an `ask-jev` skill, which is not part of this repo or upstream.
+
+## Install
+
+```sh
+npx skills add IliasAlmerekov/agent-skills -g
+```
+
+## License
+
+MIT. The original skills are copyright Matt Pocock, the changes are copyright
+Ilias Almerekov. See [LICENSE](LICENSE).
