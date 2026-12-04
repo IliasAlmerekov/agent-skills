@@ -15,9 +15,10 @@ installed. Skills not listed here are unchanged and still come from upstream.
 ## What changed
 
 - `implement` dispatches the work to an executor subagent instead of writing
-  the code itself. It writes the executor a brief, checks the executor's report
+  the code itself. It writes the executor a dispatch brief, checks the executor's report
   against the branch, runs `code-review` with fresh agents, and sends the fixes
-  back. A small change (one file, about 30 lines) skips the executor, and the
+  back. It reruns lint and the full verification itself instead of trusting the
+  executor's report. A small change (one file, about 30 lines) skips the executor, and the
   executor stops to ask when a choice changes user-facing behavior, a public
   API or stored data. Each acceptance criterion needs a proof: a runtime run of the user
   scenario, a property-based test, or a differential test against the old code.

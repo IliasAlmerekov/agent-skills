@@ -12,23 +12,24 @@ If the user passes a ticket reference, fetch it with the read command in the rep
 
 Before dispatching, put the work on its own branch: keep the current branch when it is unmerged, not the default branch, and already holds the ticket's prerequisites; otherwise branch from the up-to-date default branch. Follow the repo's branch rules (`AGENTS.md`), including its worktree policy.
 
-Read enough of the code to write the brief. Done when you can name the code paths the spec touches, the existing pattern the change should copy, and the tests that show the house style.
+Read enough of the code to write the **dispatch brief**: this run's working order for the executor. It differs from the issue's Agent Brief, which stays durable and names no files; the dispatch brief names `file:line`. Done when you can name the code paths the spec touches, the existing pattern the change should copy, and the tests that show the house style.
 
-The executor copies whatever pattern the brief names, so the pattern must be **clean**: it passes the repo's lint and typecheck with no suppression or baseline entry, and breaks nothing in the `code-review` hard baseline. When the nearest pattern is debt, name it in the brief as a trap ("don't copy `X`; copy `Y`"). When no clean pattern exists, tell the user before dispatching.
+The executor copies whatever pattern the dispatch brief names, so the pattern must be **clean**: it passes the repo's lint and typecheck with no suppression or baseline entry, and breaks nothing in the `code-review` hard baseline. When the nearest pattern is debt, name it in the dispatch brief as a trap ("don't copy `X`; copy `Y`"). When no clean pattern exists, tell the user before dispatching.
 
 Pick the **proof** for each acceptance criterion from the kind of change (see **Proof** below), and read `docs/agents/verification.md`: the Autofix and Lint commands, where the tests live, how to start and drive the app, the property-testing library, and the checks a human makes. When the file is missing, ask the user once and offer to write it from the `setup-matt-pocock-skills` template. When it has no Checks section, take the Autofix and Lint commands from the repo's scripts (`package.json` or `composer.json` scripts, a `Makefile`, the CI workflow); when the repo has none, ask the user once. Done when every criterion has a proof.
 
-Size the change. A **small** change touches one source file, about 30 changed lines, and no user scenario. For a small change you are the executor: write the code yourself with `tdd`, following the brief you would have sent, then continue at step 4 and make the fixes of step 5 yourself. Every other change goes to an executor.
+Size the change. A **small** change touches one source file, about 30 changed lines, and no user scenario. For a small change you are the executor: write the code yourself with `tdd`, following the dispatch brief you would have sent, then continue at step 4 and make the fixes of step 5 yourself. Every other change goes to an executor.
 
 ## 2. Executor
 
-Spawn one background `general-purpose` agent with `model: "gpt-6.1-terra"` and `reasoning_effort: "medium"` as the executor when running in Codex. The brief is its whole context, so it carries:
+Spawn one background `general-purpose` agent with `model: "gpt-6.1-terra"` and `reasoning_effort: "medium"` as the executor when running in Codex. The dispatch brief is its whole context, so it carries:
 
 - repo path, branch (it stays on it: no new branch, no worktree, no stash), how commands run (e.g. inside the running Docker stack), and the skills to load: the language skills and `tdd`;
 - the spec pointer (the read command), that the Agent Brief is the contract, and which parts are already done elsewhere;
 - the code paths and the pattern to copy as `file:line`, and the test harness to use, by name;
 - the traps you found: debt patterns not to copy, shared call sites that must stay unchanged, adjacent tickets that are out of scope;
 - open decisions: the executor settles a choice that stays inside the change and lists it in the report; it stops and returns a question when a choice changes behavior a user sees, a public API, or a stored data shape;
+- `tdd` questions: wherever `tdd` says to ask the user (a seam, a test that looks wrong, a change to an existing test), the executor stops and returns the question;
 - lint and type rules: the executor changes the code until each rule passes; adding a suppression comment or a baseline entry is a stop-and-ask decision, like the ones above;
 - the acceptance criteria, each covered by a test that goes red on the base code and green after the fix, with the red output recorded;
 - the proof per criterion, the facts from `docs/agents/verification.md`, and the **Proof** section below, pasted in full, plus whether the user asked for artifacts;
@@ -40,7 +41,7 @@ When the executor returns a question, put it to the user and send the answer bac
 
 ## 3. Check the report against the branch
 
-The report is a claim. Check it with `git log <default>..HEAD`, `git status`, `git diff --check <default>...HEAD`, and the diff of the source files. Done when every claimed commit, file, and fix is on the branch, and every criterion carries a proof result. Tell the user about each `unverified` criterion before review; it counts as not done.
+The report is a claim. Check it with `git log <default>..HEAD`, `git status`, `git diff --check <default>...HEAD`, and the diff of the source files. Then run the Lint command and the repo's full verification yourself: the report's pass/fail lines are claims too. Done when every claimed commit, file, and fix is on the branch, every criterion carries a proof result, and your own Lint and verification runs pass. Tell the user about each `unverified` criterion before review; it counts as not done.
 
 ## 4. Review
 
@@ -52,7 +53,7 @@ Show every axis to the user, then sort the findings: defects, spec gaps and CONF
 
 Send the findings to fix to the executor with SendMessage, so it keeps its context: each finding, what done looks like, what to leave alone, and the checks to rerun. It commits review fixes as separate commits on the same branch.
 
-Check its report again as in step 3. Fix a leftover too small to brief (a whitespace line) yourself, in its own commit. Rerun the proof of each criterion whose code paths the fixes touched; the other criteria keep their proof result. Done when the tree is clean, `git diff --check` is empty, verification passed after the last code change, and every criterion the fixes touched carries a fresh proof result.
+Check its report again as in step 3. Fix a leftover too small to brief (a whitespace line) yourself, in its own commit. Rerun the proof of each criterion whose code paths the fixes touched; the other criteria keep their proof result. Done when the tree is clean, `git diff --check` is empty, your own verification run passed after the last code change, and every criterion the fixes touched carries a fresh proof result.
 
 Report to the user in the shape of the [`tdd` Report](../tdd/SKILL.md#report) section (problem, solution, one example, files), then add the facts only this run has: commits, what each finding became, verification results (each `unverified` criterion named), and how to test the change. Push and open a PR only when asked.
 
