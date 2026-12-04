@@ -84,7 +84,7 @@ If the spec is missing, skip the Spec sub-agent and note this in the final repor
 
 ### 4b. Bugs axis: hunters, then verifiers
 
-The Bugs axis finds logic errors that neither Standards nor Spec looks for. It runs in two stages, every sub-agent in a fresh context window. Each one gets only the diff command, the commit list and the spec; the implementer's summary and reasoning stay out.
+The Bugs axis finds logic errors that neither Standards nor Spec looks for. It runs in two stages, every sub-agent in a fresh context window. Each one gets only the diff command, the commit list and the spec; the implementer's summary and reasoning stay out. In Claude Code, spawn hunters and verifiers with `model: "sonnet"`: each works on one narrow question. The Standards and Spec sub-agents inherit the session model.
 
 **Stage 1: hunters.** Spawn these alongside the Standards and Spec sub-agents. For a diff under 50 changed lines, spawn only the first hunter.
 
