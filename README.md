@@ -1,7 +1,11 @@
 # agent-skills
 
-Agent skills for Claude Code and Codex, forked from Matt Pocock's
-[mattpocock/skills](https://github.com/mattpocock/skills).
+Skills for AI coding agents, forked from Matt Pocock's
+[mattpocock/skills](https://github.com/mattpocock/skills). They work with any
+agent that loads `SKILL.md` files, including Claude Code, Codex, Cursor, Cline
+and Amp. Some steps name Claude Code tools such as `AskUserQuestion`,
+`SendMessage` and worktree isolation for subagents. Other agents use their own
+equivalent, or skip the step when they have none.
 
 The eight skills here are modified versions of the upstream skills with the
 same names. They keep the upstream names so they replace the originals when
