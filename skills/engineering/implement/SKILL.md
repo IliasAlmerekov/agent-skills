@@ -55,7 +55,7 @@ Check its report again as in step 3. Fix a leftover too small to brief (a whites
 
 Report to the user in the shape of the [`tdd` Report](../tdd/SKILL.md#report) section (problem, solution, one example, files), then add the facts only this run has: commits, what each finding became, verification results (each `unverified` criterion named), and how to test the change. Push and open a PR only when asked.
 
-Close the report with a **Review handoff** block, so the user can run a second review in a fresh session that never sees this one. Suggest running it on a different model or agent (Codex after a Claude run, Claude after a Codex run): a reviewer from the same model shares this run's blind spots.
+Close the report with a **Review handoff** block, so the user can run a second review in a fresh session that never sees this one:
 
 ```
 Review handoff
