@@ -46,8 +46,22 @@ installed. Skills not listed here are unchanged and still come from upstream.
 
 ## Dependencies
 
-- `grill-with-docs` calls the upstream `grilling` skill.
-- `triage` calls an `ask-jev` skill, which is not part of this repo or upstream.
+These skills call upstream skills from
+[mattpocock/skills](https://github.com/mattpocock/skills), so install those too:
+
+- `grilling`: called by `grill-with-docs` and `triage`.
+- `domain-modeling`: called by `grill-with-docs` and `triage`.
+- `codebase-design`: called by `tdd`.
+- `writing-for-agents`: called by `retro`.
+
+Some steps also name tools from the author's own setup that are not published
+here. The skills still run without them; the step that names one is skipped.
+
+- `ask-jev` skill: the readiness check in `triage`.
+- `garden` skill: the debt ticket format in `triage` and `retro`.
+- `commit-gate` hook: `code-review` keeps verifier tests out of the main
+  working tree so the hook does not block the next commit.
+- `protect-tests` hook: blocks edits to existing tests, as `tdd` describes.
 
 ## Install
 
