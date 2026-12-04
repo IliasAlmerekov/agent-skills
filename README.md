@@ -21,6 +21,8 @@ installed. Skills not listed here are unchanged and still come from upstream.
   executor stops to ask when a choice changes user-facing behavior, a public
   API or stored data. Each acceptance criterion needs a proof: a runtime run of the user
   scenario, a property-based test, or a differential test against the old code.
+  Before every commit the executor runs the repo's autofix and lint commands,
+  and it asks before it adds a lint suppression or a baseline entry.
   The final report ends with a handoff block for a second review in a new session.
 - `code-review` adds a third axis, Bugs. Hunter subagents propose bugs and one
   verifier per hypothesis tries to refute it. A hard baseline of rule
@@ -38,7 +40,8 @@ installed. Skills not listed here are unchanged and still come from upstream.
   list.
 - `retro` also reads the review comments on the session's pull request.
 - `setup-matt-pocock-skills` writes a `docs/agents/verification.md` file that
-  `implement` reads to find the test commands and how to drive the app.
+  `implement` reads to find the autofix, lint and test commands and how to
+  drive the app.
 
 ## Dependencies
 

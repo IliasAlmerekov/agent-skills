@@ -2,6 +2,14 @@
 
 How an agent proves a change in this repo. `implement` reads this file to pick and run the proof for each acceptance criterion; `pr` reads the manual checks.
 
+## Checks
+
+Commands that hold the code to the house style. `implement` runs Autofix, then Lint, on the changed files before every commit.
+
+- **Autofix**: `<command that rewrites fixable lint and format findings, e.g. npx eslint --fix && npx prettier --write, or "none">`
+- **Lint**: `<command that reports lint findings, e.g. npx eslint>`
+- **Typecheck**: `<command, or "none">`
+
 ## Tests
 
 - **Location**: `<where tests live, e.g. tests/Unit, src/**/*.spec.ts>`

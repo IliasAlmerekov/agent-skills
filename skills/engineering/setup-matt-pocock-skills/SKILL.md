@@ -64,7 +64,7 @@ The defaults are the five canonical roles, each label string equal to its name: 
 
 Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files) only when exploration found monorepo signals. Then confirm which layout they want.
 
-**Section D: Verification.** Always runs. Propose the test locations and commands, and for a runnable app the start, URL, and log commands, from what exploration found. Propose the **Drive** from the app's interface: `playwright` for a browser UI, `http` for an API, `cli` for a command-line tool, `tmux` for a TUI, `simulator <command>` for a device with one, `manual` when only a human can operate it. A library with no app has no Run block. Ask the user for what no file reveals: the test login, setup steps (seed data, a cache to clear), and the manual checks a human makes before merge. Done when the user has confirmed every field of [verification.md](./verification.md).
+**Section D: Verification.** Always runs. Propose the Autofix, Lint and Typecheck commands from the repo's scripts and config (`package.json` or `composer.json` scripts, a `Makefile`, the CI workflow). Propose the test locations and commands, and for a runnable app the start, URL, and log commands, from what exploration found. Propose the **Drive** from the app's interface: `playwright` for a browser UI, `http` for an API, `cli` for a command-line tool, `tmux` for a TUI, `simulator <command>` for a device with one, `manual` when only a human can operate it. A library with no app has no Run block. Ask the user for what no file reveals: the test login, setup steps (seed data, a cache to clear), and the manual checks a human makes before merge. Done when the user has confirmed every field of [verification.md](./verification.md).
 
 ### 3. Confirm and edit
 
@@ -106,7 +106,7 @@ The block:
 
 ### Verification
 
-[one-line summary: test command, how the app is driven]. See `docs/agents/verification.md`.
+[one-line summary: lint command, test command, how the app is driven]. See `docs/agents/verification.md`.
 ```
 
 Include the `### Triage labels` sub-block, and write `docs/agents/triage-labels.md`, only when `triage` is installed and Section B ran. When it isn't, both are omitted.
@@ -120,7 +120,7 @@ Then write the docs files using the seed templates in this skill folder as a sta
 - [issue-tracker-local.md](./issue-tracker-local.md): local-markdown issue tracker
 - [triage-labels.md](./triage-labels.md): label mapping (only if `triage` is installed)
 - [domain.md](./domain.md): domain doc consumer rules + layout
-- [verification.md](./verification.md): tests, how to run and drive the app, manual checks
+- [verification.md](./verification.md): lint and autofix commands, tests, how to run and drive the app, manual checks
 
 For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch using the user's description.
 

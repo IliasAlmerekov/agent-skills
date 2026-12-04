@@ -16,7 +16,7 @@ Read enough of the code to write the brief. Done when you can name the code path
 
 The executor copies whatever pattern the brief names, so the pattern must be **clean**: it passes the repo's lint and typecheck with no suppression or baseline entry, and breaks nothing in the `code-review` hard baseline. When the nearest pattern is debt, name it in the brief as a trap ("don't copy `X`; copy `Y`"). When no clean pattern exists, tell the user before dispatching.
 
-Pick the **proof** for each acceptance criterion from the kind of change (see **Proof** below), and read `docs/agents/verification.md`: where the tests live, how to start and drive the app, the property-testing library, and the checks a human makes. When the file is missing, ask the user once and offer to write it from the `setup-matt-pocock-skills` template. Done when every criterion has a proof.
+Pick the **proof** for each acceptance criterion from the kind of change (see **Proof** below), and read `docs/agents/verification.md`: the Autofix and Lint commands, where the tests live, how to start and drive the app, the property-testing library, and the checks a human makes. When the file is missing, ask the user once and offer to write it from the `setup-matt-pocock-skills` template. When it has no Checks section, take the Autofix and Lint commands from the repo's scripts (`package.json` or `composer.json` scripts, a `Makefile`, the CI workflow); when the repo has none, ask the user once. Done when every criterion has a proof.
 
 Size the change. A **small** change touches one source file, about 30 changed lines, and no user scenario. For a small change you are the executor: write the code yourself with `tdd`, following the brief you would have sent, then continue at step 4 and make the fixes of step 5 yourself. Every other change goes to an executor.
 
@@ -29,9 +29,10 @@ Spawn one background `general-purpose` agent with `model: "gpt-6.1-terra"` and `
 - the code paths and the pattern to copy as `file:line`, and the test harness to use, by name;
 - the traps you found: debt patterns not to copy, shared call sites that must stay unchanged, adjacent tickets that are out of scope;
 - open decisions: the executor settles a choice that stays inside the change and lists it in the report; it stops and returns a question when a choice changes behavior a user sees, a public API, or a stored data shape;
+- lint and type rules: the executor changes the code until each rule passes; adding a suppression comment or a baseline entry is a stop-and-ask decision, like the ones above;
 - the acceptance criteria, each covered by a test that goes red on the base code and green after the fix, with the red output recorded;
 - the proof per criterion, the facts from `docs/agents/verification.md`, and the **Proof** section below, pasted in full, plus whether the user asked for artifacts;
-- typecheck and single test files while working, the repo's full verification once at the end;
+- typecheck and single test files while working; before every commit, the Autofix command and then the Lint command on the changed files, committing only on a clean lint; the repo's full verification once at the end;
 - commit rules (message convention, changelog, no attribution), a clean tree, no push;
 - the report: commit hashes, each criterion with its test and its proof result (the proof kind, what was run, what was observed, or `unverified` with the reason), red and green evidence, every verification command with pass/fail, decisions the spec left open, and the **Touched tests** list from `tdd`.
 
