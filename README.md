@@ -61,8 +61,12 @@ installed. Skills not listed here are unchanged and still come from upstream.
   list.
 - `retro` also reads the review comments on the session's pull request.
 - `setup-matt-pocock-skills` writes a `docs/agents/verification.md` file that
-  `implement` reads to find the autofix, lint and test commands and how to
-  drive the app.
+  `implement` reads to find the exec prefix, the autofix, lint and test
+  commands, and how to drive the app. It maps and creates the triage category
+  labels (`bug`, `enhancement`, `debt`) as well as the state labels. It puts
+  the `Agent skills` block in `AGENTS.md` and imports that file from
+  `CLAUDE.md`, so Codex and Claude Code read the same config. It asks only
+  what the repo's files don't answer, then confirms one draft.
 
 ## Dependencies
 

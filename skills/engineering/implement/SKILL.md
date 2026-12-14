@@ -16,7 +16,7 @@ Read enough of the code to write the **dispatch brief**: this run's working orde
 
 The executor copies whatever pattern the dispatch brief names, so the pattern must be **clean**: it passes the repo's lint and typecheck with no suppression or baseline entry, and breaks nothing in the `code-review` hard baseline. When the nearest pattern is debt, name it in the dispatch brief as a trap ("don't copy `X`; copy `Y`"). When no clean pattern exists, tell the user before dispatching.
 
-Pick the **proof** for each acceptance criterion from the kind of change (see **Proof** below), and read `docs/agents/verification.md`: the Autofix and Lint commands, where the tests live, how to start and drive the app, the property-testing library, and the checks a human makes. When the file is missing, ask the user once and offer to write it from the `setup-matt-pocock-skills` template. When it has no Checks section, take the Autofix and Lint commands from the repo's scripts (`package.json` or `composer.json` scripts, a `Makefile`, the CI workflow); when the repo has none, ask the user once. Done when every criterion has a proof.
+Pick the **proof** for each acceptance criterion from the kind of change (see **Proof** below), and read `docs/agents/verification.md`: the Exec prefix, the Autofix and Lint commands, where the tests live, how to start and drive the app, the property-testing library, and the checks a human makes. When the file is missing, ask the user once and offer to write it from the `setup-matt-pocock-skills` template. When it has no Checks section, take the Autofix and Lint commands from the repo's scripts (`package.json` or `composer.json` scripts, a `Makefile`, the CI workflow); when the repo has none, ask the user once. Done when every criterion has a proof.
 
 Size the change. A **small** change touches one source file, about 30 changed lines, and no user scenario. For a small change you are the executor: write the code yourself with `tdd`, following the dispatch brief you would have sent, then continue at step 4 and run the simplify pass and the fixes of step 6 yourself. Every other change goes to an executor.
 
@@ -24,7 +24,7 @@ Size the change. A **small** change touches one source file, about 30 changed li
 
 Spawn one background `general-purpose` agent with `model: "gpt-6.1-terra"` and `reasoning_effort: "medium"` as the executor when running in Codex. The dispatch brief is its whole context, so it carries:
 
-- repo path, branch (it stays on it: no new branch, no worktree, no stash), how commands run (e.g. inside the running Docker stack), and the skills to load: the language skills and `tdd`;
+- repo path, branch (it stays on it: no new branch, no worktree, no stash), how commands run (the Exec prefix from `docs/agents/verification.md`), and the skills to load: the language skills and `tdd`;
 - the spec pointer (the read command), that the Agent Brief is the contract, and which parts are already done elsewhere;
 - the code paths and the pattern to copy as `file:line`, and the test harness to use, by name;
 - the traps you found: debt patterns not to copy, shared call sites that must stay unchanged, adjacent tickets that are out of scope;

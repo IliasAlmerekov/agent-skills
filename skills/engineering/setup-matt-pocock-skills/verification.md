@@ -6,6 +6,7 @@ How an agent proves a change in this repo. `implement` reads this file to pick a
 
 Commands that hold the code to the house style. `implement` runs Autofix, then Lint, on the changed files before every commit.
 
+- **Exec**: `<prefix every command in this file runs through, e.g. ddev exec, docker compose exec app, or "none">`
 - **Autofix**: `<command that rewrites fixable lint and format findings, e.g. npx eslint --fix && npx prettier --write, or "none">`
 - **Lint**: `<command that reports lint findings, e.g. npx eslint>`
 - **Typecheck**: `<command, or "none">`
