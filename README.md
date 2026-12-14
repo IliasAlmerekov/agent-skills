@@ -1,26 +1,36 @@
-![Agent triage branches to agent-grill-with-docs or agent-lplan, then rejoins at agent-implement. A new agent reviews the work before fixes, push and PR, and agent-retro.](assets/pipeline.png)
+![Triage the risk, plan if needed, implement and review automatically. Review manually with another model family, verify fixes, push, open a PR, check CI, merge by hand and run retro.](assets/pipeline.png)
 
 # Agent skills
 
-A hybrid workflow for coding agents. It combines forks of [Matt Pocock's skills](UPSTREAM.md), [Lucas Meijer's lplan and simplify prompt](https://github.com/lucasmeijer/lucas-skills), and [Dietrich Gebert's Ponytail principle](https://github.com/DietrichGebert/ponytail/blob/main/skills/ponytail/SKILL.md). The planning, implementation, and review skills use it to keep each change as small as the task allows.
+Take a ticket from triage to merge with two code reviews. The agent runs the first. You start the second in a fresh session with a different model family.
 
-## How it works
+## Get started
 
-1. **Triage.** Run `/agent-triage #42`. It checks the ticket against the code and records [risk and required checks](skills/engineering/agent-triage/risk.md) in the brief.
-2. **Plan if needed.** Use `/agent-grill-with-docs` for a new feature with little or no relevant code. The agent asks you to settle the requirements and design. Use `/agent-lplan` when enough relevant code exists for the agent to read it, propose a plan, and ask you to approve it. A ready ticket goes straight to implementation.
-3. **Implement.** Run `/agent-implement #42`. It builds the change with tests, simplifies the diff, and runs its first code review.
-4. **Review again.** Paste the handoff into a fresh session with a different model family. If GPT wrote the code, use Claude or Gemini. Run this step manually for every risk level.
-5. **Fix and ship.** Return confirmed bugs to the original session. Verify the fixes and have the independent reviewer check them. Ask the agent to push and open a PR with `/agent-pr`.
-6. **Follow CI.** `/agent-ci` tracks the latest PR commit. Code fixes go through both reviews before another push. You merge.
-7. **Retro.** After merge, run `/agent-retro`. It saves local per-PR metrics and suggests checks for recurring bugs.
+Install all 16 skills globally.
+
+```sh
+npx skills add IliasAlmerekov/agent-skills -g
+```
+
+Open your project and run `/agent-setup` once. It records your issue tracker, labels, domain docs and verification commands in `docs/agents/`. The `agent-` prefix lets you keep the original skills installed.
+
+## Work through a ticket
+
+1. **Triage.** Run `/agent-triage #42`. It checks the code and identifies [risk and required checks](skills/engineering/agent-triage/risk.md). Split large tickets with `/agent-to-tickets`.
+2. **Plan if needed.** If the ticket is ready, skip to implementation. Otherwise choose a planning skill.
+   - `/agent-grill-with-docs` asks you to settle requirements and design when there’s little relevant code.
+   - `/agent-lplan` reads existing code and proposes a plan for approval when the project already has a pattern to follow.
+3. **Implement.** Run `/agent-implement #42`. It tests each acceptance criterion, simplifies the diff, runs the first review and fixes confirmed bugs.
+4. **Review independently.** Paste the `/agent-code-review second-pass` handoff into a fresh session. If GPT wrote the code, use Claude or Gemini. Share only the handoff so the reviewer forms an independent opinion.
+5. **Fix and publish.** Return findings to the original session. Verify fixes with the independent reviewer. Use `/agent-pr` for the PR description and explicitly request the push and PR.
+6. **Check CI.** `/agent-ci` follows the latest commit and limits automatic repairs to two rounds. Each code fix goes through both reviews. You complete the manual checks and merge.
+7. **Learn from the PR.** Run `/agent-retro` after merge. It saves local metrics under Git’s common directory in `agent-retro/` and suggests checks for recurring bugs.
 
 ## What code review checks
 
-`agent-code-review` checks the diff against the coding standards and the ticket. The diff determines which hunters check logic, state, data, security, compatibility and regressions. A separate verifier challenges each candidate and confirms it only with a code trace or a reproduction.
+Both reviews check project standards and ticket requirements. The diff determines which bug hunters check logic, state, data, security, compatibility and regressions. A separate verifier needs a code trace or reproduction to confirm a bug.
 
 ## Dependency map
-
-Run `/agent-setup` once per repo. It writes the issue tracker, triage labels, domain docs, and verification settings under `docs/agents/`.
 
 | Skill | Calls or recommends | Reads |
 | --- | --- | --- |
@@ -34,13 +44,9 @@ Run `/agent-setup` once per repo. It writes the issue tracker, triage labels, do
 | `agent-ci` | `agent-code-review` and manual review for fixes | PR head, checks and job logs |
 | `agent-retro` | `agent-writing-for-agents` | Session history, both reviews, CI and PR comments |
 
-## Install
+## Sources
 
-Install the full bundle, then run `/agent-setup` in your project. The `agent-` names allow the original skills to stay installed alongside this bundle.
-
-```sh
-npx skills add IliasAlmerekov/agent-skills -g
-```
+This workflow combines adaptations of [Matt Pocock's skills](UPSTREAM.md), [Lucas Meijer's lplan and simplify prompt](https://github.com/lucasmeijer/lucas-skills), and [Dietrich Gebert's Ponytail principle](https://github.com/DietrichGebert/ponytail/blob/main/skills/ponytail/SKILL.md). Ponytail guides planning, implementation and review toward the smallest change that meets the requirements.
 
 ## Uninstall
 
