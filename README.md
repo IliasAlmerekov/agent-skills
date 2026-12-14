@@ -1,4 +1,4 @@
-![A conveyor carries a ticket through triage, clarification, build and test, and review to a pull request.](assets/pipeline.png)
+![Five hand-drawn dots mark the pipeline: Triage, Clarify, Build & test, Review, Pull request.](assets/pipeline.png)
 
 # Agent skills
 
