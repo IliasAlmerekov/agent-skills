@@ -72,7 +72,9 @@ Show counts and a one-line summary per item. Let the maintainer pick.
 
 4. **Route by the assessment.**
    - **Too large:** recommend `/to-tickets` to split the issue into slices, and stop. Each new ticket is triaged on its own; this one gets no brief.
-   - **`needs-grill`:** post triage notes (template below) with the open questions under "What we still need", keep `needs-triage`, and tell the maintainer to run `/grill-with-docs` on this issue. `grill-with-docs` starts from those questions and writes the brief. Stop here.
+   - **`needs-grill`:** post triage notes (template below) with the open questions under "What we still need", keep `needs-triage`, and offer the maintainer both planning skills, recommending one. Both start from those questions and write the brief. Stop here.
+     - `/lplan`: proposes answers for the maintainer to accept. Recommend it when the codebase answers most open questions: how to build it, where it lives, which pattern fits.
+     - `/grill-with-docs`: asks questions for the maintainer to answer. Recommend it when only the maintainer knows the answers: requirements, scope, new domain terms.
    - **`needs-info`:** go to step 5 with `needs-info`.
    - **`ready-for-agent`:** go to step 5.
 

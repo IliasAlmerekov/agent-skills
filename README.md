@@ -2,19 +2,29 @@
 
 Skills for AI coding agents. Most are forked from Matt Pocock's
 [mattpocock/skills](https://github.com/mattpocock/skills); `skills/frontend/`
-holds skills of this repo's own. They work with any
+and `skills/engineering/lplan` hold skills of this repo's own. They work with any
 agent that loads `SKILL.md` files, including Claude Code, Codex, Cursor, Cline
 and Amp. Some steps name Claude Code tools such as `AskUserQuestion`,
 `SendMessage` and worktree isolation for subagents. Other agents use their own
 equivalent, or skip the step when they have none.
 
-The eight skills in `skills/engineering/` are modified versions of the upstream skills with the
+The other eight skills in `skills/engineering/` are modified versions of the upstream skills with the
 same names. They keep the upstream names so they replace the originals when
 installed. Skills not listed here are unchanged and still come from upstream.
 [UPSTREAM.md](UPSTREAM.md) records the commit each skill was forked from.
 
 ## Own skills
 
+- `lplan` plans an issue through numbered proposals instead of questions. It
+  reads the code first, then writes the answer it would ask about as a
+  proposal with a rationale and lettered alternatives, most plan-changing
+  first. The maintainer replies tersely (`accept`, `3b`, `implement`). A final
+  round turns every silent assumption into a proposal. Like `grill-with-docs`
+  it starts from the triage notes, records terms and decisions with
+  `domain-modeling`, and updates the agent brief. The rationale and
+  alternatives sit in a local HTML page with collapsed sections, linked from
+  each proposal. Based on the idea of Lucas Meijer's
+  [lplan](https://github.com/lucasmeijer/lucas-skills/blob/main/skills/lplan/SKILL.md).
 - `react-view-layer` keeps React components a passive view: a view model hook
   owns state and requests, feature code renders project wrappers instead of raw
   tags or UI-kit components, layout components own the page grid, and `Show`,
@@ -43,7 +53,10 @@ installed. Skills not listed here are unchanged and still come from upstream.
   about and what the work requires. It adds a `debt` category and numbered
   acceptance criteria (`AC1`, `AC2`). Before any brief it assesses the issue:
   too large for one PR goes to `/to-tickets`, open design questions go to
-  `needs-grill`, missing reporter facts go to `needs-info`. The agent brief
+  `needs-grill`, missing reporter facts go to `needs-info`. For `needs-grill`
+  it offers `/lplan` or `/grill-with-docs` and recommends one: `lplan` when
+  the code answers most open questions, `grill-with-docs` when only the
+  maintainer can. The agent brief
   gains `Seams under test`, `Decisions` and `Readiness` fields.
 - `grill-with-docs` starts from the open questions in the triage notes.
   It writes each question in ASD-STE100 Simplified Technical
@@ -64,7 +77,7 @@ These skills call upstream skills from
 [mattpocock/skills](https://github.com/mattpocock/skills), so install those too:
 
 - `grilling`: called by `grill-with-docs`.
-- `domain-modeling`: called by `grill-with-docs`.
+- `domain-modeling`: called by `grill-with-docs` and `lplan`.
 - `codebase-design`: called by `tdd`.
 - `to-tickets`: suggested by `triage` for an issue too large for one PR.
 - `writing-for-agents`: called by `retro`.

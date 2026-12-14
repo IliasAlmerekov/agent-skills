@@ -70,9 +70,9 @@ Be specific about edge cases and error conditions.
 - [ ] AC3: Specific, testable criterion 3
 
 **Seams under test:** to be agreed
-(`grill-with-docs` replaces this line with one line per public interface `tdd` will test at, each with what it catches.)
+(`grill-with-docs` or `lplan` replaces this line with one line per public interface `tdd` will test at, each with what it catches.)
 
-**Decisions:** (added by `grill-with-docs`, one line per settled design decision, with links to ADRs and `GLOSSARY.md` entries)
+**Decisions:** (added by `grill-with-docs` or `lplan`, one line per settled design decision, with links to ADRs and `GLOSSARY.md` entries)
 
 **Out of scope:**
 - Thing that should NOT be changed or addressed in this issue
@@ -81,7 +81,7 @@ Be specific about edge cases and error conditions.
 **Readiness:** ready-for-agent / needs-grill / needs-info
 ```
 
-Triage writes **Seams under test** as `to be agreed`: seams count as agreed only after the user confirms them, which happens in `grill-with-docs` or in `tdd`. Leave out **Decisions** until a grilling session fills it.
+Triage writes **Seams under test** as `to be agreed`: seams count as agreed only after the user confirms them, which happens in `grill-with-docs`, `lplan` or `tdd`. Leave out **Decisions** until one of those planning sessions fills it.
 
 ## Examples
 

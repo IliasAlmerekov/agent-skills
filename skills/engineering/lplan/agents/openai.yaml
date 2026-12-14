@@ -1,0 +1,5 @@
+interface:
+  display_name: "Lplan"
+  short_description: "Align on a plan through numbered proposals and write its docs"
+policy:
+  allow_implicit_invocation: false

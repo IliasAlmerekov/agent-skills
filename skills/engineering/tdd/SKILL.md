@@ -21,7 +21,7 @@ A **seam** is the public boundary you test at: the interface where you observe b
 
 **Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user. No test is written at an unconfirmed seam. You can't test everything, so agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
 
-Test criteria in the ticket's Agent Brief or acceptance list are already agreed seams: write them down and proceed. So is the brief's **Seams under test** list once `grill-with-docs` has filled it. While that list reads `to be agreed`, the public interfaces the acceptance criteria name still count as agreed; only seams beyond them are open. Ask only about seams the ticket leaves open.
+Test criteria in the ticket's Agent Brief or acceptance list are already agreed seams: write them down and proceed. So is the brief's **Seams under test** list once `grill-with-docs` or `lplan` has filled it. While that list reads `to be agreed`, the public interfaces the acceptance criteria name still count as agreed; only seams beyond them are open. Ask only about seams the ticket leaves open.
 
 Ask: "What's the public interface, and which seams should we test?" Give each proposed seam a one-line note on what it catches and what it misses.
 
