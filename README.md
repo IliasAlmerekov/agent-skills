@@ -45,9 +45,14 @@ npx skills add IliasAlmerekov/agent-skills -g
 Run `/agent-uninstall` in your agent, or remove the global bundle from your terminal.
 
 ```sh
-npx skills remove IliasAlmerekov/agent-skills -g
+npx skills remove -g \
+  agent-code-review agent-codebase-design agent-domain-modeling \
+  agent-grill-with-docs agent-grilling agent-implement \
+  agent-lplan agent-pr agent-retro \
+  agent-setup agent-tdd agent-to-tickets \
+  agent-triage agent-uninstall agent-writing-for-agents
 ```
 
-This removes all skills tracked under this repository. Other skills and project settings stay in place.
+The command removes the listed `agent-` skills. Older names such as `grill-with-docs` and your project settings stay in place.
 
 [PR credits](skills/engineering/agent-pr/CREDITS.md) · [MIT license](LICENSE)

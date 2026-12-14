@@ -9,7 +9,12 @@ disable-model-invocation: true
 Run:
 
 ```sh
-npx skills remove IliasAlmerekov/agent-skills -g -y
+npx skills remove -g -y \
+  agent-code-review agent-codebase-design agent-domain-modeling \
+  agent-grill-with-docs agent-grilling agent-implement \
+  agent-lplan agent-pr agent-retro \
+  agent-setup agent-tdd agent-to-tickets \
+  agent-triage agent-uninstall agent-writing-for-agents
 ```
 
-This targets the installer entries from `IliasAlmerekov/agent-skills`, including `agent-uninstall` itself. Report what the installer removed or any error it returned. If there are no matching entries, report that result and stop. Leave other skills and project configuration in place.
+Remove only the names shown above, including `agent-uninstall` itself. Preserve older skill names even when the installer records them under the same repository. Report what the installer removed or any error it returned. If there are no matching entries, report that result and stop. Leave other skills and project configuration in place.
