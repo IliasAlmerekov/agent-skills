@@ -18,7 +18,7 @@ The executor copies whatever pattern the dispatch brief names, so the pattern mu
 
 Pick the **proof** for each acceptance criterion from the kind of change (see **Proof** below), and read `docs/agents/verification.md`: the Autofix and Lint commands, where the tests live, how to start and drive the app, the property-testing library, and the checks a human makes. When the file is missing, ask the user once and offer to write it from the `setup-matt-pocock-skills` template. When it has no Checks section, take the Autofix and Lint commands from the repo's scripts (`package.json` or `composer.json` scripts, a `Makefile`, the CI workflow); when the repo has none, ask the user once. Done when every criterion has a proof.
 
-Size the change. A **small** change touches one source file, about 30 changed lines, and no user scenario. For a small change you are the executor: write the code yourself with `tdd`, following the dispatch brief you would have sent, then continue at step 4 and make the fixes of step 5 yourself. Every other change goes to an executor.
+Size the change. A **small** change touches one source file, about 30 changed lines, and no user scenario. For a small change you are the executor: write the code yourself with `tdd`, following the dispatch brief you would have sent, then continue at step 4 and run the simplify pass and the fixes of step 6 yourself. Every other change goes to an executor.
 
 ## 2. Executor
 
@@ -43,19 +43,34 @@ When the executor returns a question, put it to the user and send the answer bac
 
 The report is a claim. Check it with `git log <default>..HEAD`, `git status`, `git diff --check <default>...HEAD`, and the diff of the source files. Then run the Lint command and the repo's full verification yourself: the report's pass/fail lines are claims too. Done when every claimed commit, file, and fix is on the branch, every criterion carries a proof result, and your own Lint and verification runs pass. Tell the user about each `unverified` criterion before review; it counts as not done.
 
-## 4. Review
+## 4. Simplify
+
+Send the executor a simplify pass with SendMessage. The executor remembers what it tried and abandoned; a fresh reviewer sees only the result, so this pass belongs to the author. Paste this, pointed at the whole `git diff <default>...HEAD`, not the last commit:
+
+> Reread everything you changed on this branch as one piece of work, and make it simpler. Code that fit halfway through may not fit the finished change. Share code that two places now repeat. Delete code that is now dead, and leftovers from attempts you abandoned. Redo each shortcut you took properly.
+
+Bound it in the same message:
+
+- behavior stays: every test stays unchanged and green;
+- edits stay inside the branch diff; debt seen outside it goes in the report as a `debt` candidate, untouched;
+- one commit, after the Autofix and Lint commands, in the repo's message convention;
+- the report: each simplification with its reason, or "nothing to simplify", and the `debt` candidates.
+
+Check its report as in step 3, and rerun the proof of each criterion whose code paths the commit touched. Done when the commit is on the branch, your own Lint and verification runs pass, and every touched criterion carries a fresh proof result.
+
+## 5. Review
 
 Call the Skill tool with "code-review", with the default branch as the fixed point, and tell it to run its reviewer subagents with `model: "gpt-6.1-terra"` and `reasoning_effort: "medium"` when running in Codex. Reviewers are fresh agents, never the executor.
 
 Show every axis to the user, then sort the findings: defects, spec gaps and CONFIRMED bugs get fixed, each with the regression test the verifier proposed; each PLAUSIBLE bug and each judgement call you leave gets named with its reason.
 
-## 5. Fixes
+## 6. Fixes
 
 Send the findings to fix to the executor with SendMessage, so it keeps its context: each finding, what done looks like, what to leave alone, and the checks to rerun. It commits review fixes as separate commits on the same branch.
 
 Check its report again as in step 3. Fix a leftover too small to brief (a whitespace line) yourself, in its own commit. Rerun the proof of each criterion whose code paths the fixes touched; the other criteria keep their proof result. Done when the tree is clean, `git diff --check` is empty, your own verification run passed after the last code change, and every criterion the fixes touched carries a fresh proof result.
 
-Report to the user in the shape of the [`tdd` Report](../tdd/SKILL.md#report) section (problem, solution, one example, files), then add the facts only this run has: commits, what each finding became, verification results (each `unverified` criterion named), and how to test the change. Push and open a PR only when asked.
+Report to the user in the shape of the [`tdd` Report](../tdd/SKILL.md#report) section (problem, solution, one example, files), then add the facts only this run has: commits, what each finding became, verification results (each `unverified` criterion named), the `debt` candidates from the simplify pass, and how to test the change. Push and open a PR only when asked.
 
 Close the report with a **Review handoff** block, so the user can run a second review in a fresh session that never sees this one. Suggest running it on a model from a different family than this run (Claude, GPT/Codex, Gemini): a reviewer from the same model shares this run's blind spots.
 
