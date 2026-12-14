@@ -78,7 +78,7 @@ Be specific about edge cases and error conditions.
 - Thing that should NOT be changed or addressed in this issue
 - Adjacent feature that might seem related but is separate
 
-**Readiness:** ready-for-agent / needs-grill / needs-info (Jev conf 0.00)
+**Readiness:** ready-for-agent / needs-grill / needs-info
 ```
 
 Triage writes **Seams under test** as `to be agreed`: seams count as agreed only after the user confirms them, which happens in `grill-with-docs` or in `tdd`. Leave out **Decisions** until a grilling session fills it.

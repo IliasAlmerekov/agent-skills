@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 Call the Skill tool twice, for "grilling" and "domain-modeling".
 
+When the issue carries triage notes, their "What we still need" questions are the first branches of the design tree.
+
 Write each question's brief (grilling's step 1) as a **re-pitch**: plain bullets in ASD-STE100 Simplified Technical English, in the project glossary's ubiquitous language, so a reader who has not seen the code follows it:
 
 - **What we fix**: the thing under change, in one line.

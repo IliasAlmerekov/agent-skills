@@ -66,40 +66,46 @@ Show counts and a one-line summary per item. Let the maintainer pick.
 
 1. **Gather context.** Read the full issue or PR (body, comments, labels, author, dates; for a PR, the diff too). Parse any prior triage notes so you don't re-ask resolved questions. Explore the codebase using the project's domain glossary, respecting ADRs in the area. Run two checks against the codebase: (a) **redundancy**: search for an existing implementation of the requested behavior by domain concept (not just the request's wording), and report where you looked. If found, it's an already-implemented `wontfix` (step 5). (b) **prior rejection**: read `.out-of-scope/*.md` and surface any that resembles this request.
 
-2. **Recommend.** Open with a **plain summary** in the maintainer's language: two to four short sentences that a newcomer to this code follows. Say what the ticket is about from the user's point of view, then what the work requires. Use domain words from the glossary, and explain any code name you mention. Then give your category and state recommendation with reasoning, plus a brief codebase summary relevant to the request (including whether it's already implemented). Wait for direction.
+2. **Assess and recommend.** Run the **assessment** (below) on the issue as it stands: its size first, then its readiness. Open with a **plain summary** in the maintainer's language: two to four short sentences that a newcomer to this code follows. Say what the ticket is about from the user's point of view, then what the work requires. Use domain words from the glossary, and explain any code name you mention. Then give the assessment result, your category and state recommendation with reasoning, and a brief codebase summary relevant to the request (including whether it's already implemented). Wait for direction.
 
 3. **Verify the claim.** Before any grilling, check that the claim holds up. For a bug, reproduce it from the reporter's steps. For `debt`, confirm the pattern still sits at the cited locations and recount it: counts drift as code changes. For a PR, confirm the diff does what it claims: check it out, run the relevant tests or commands. Report what happened: confirmed (with code path), failed, or insufficient detail (a strong `needs-info` signal). A confirmed verification makes a much stronger agent brief.
 
-4. **Grill (if needed).** If the request needs fleshing out, call the Skill tool twice, for "grilling" and "domain-modeling", and grill it into shape a round of questions at a time, sharpening domain terms and updating `GLOSSARY.md`/ADRs inline as decisions land.
+4. **Route by the assessment.**
+   - **Too large:** recommend `/to-tickets` to split the issue into slices, and stop. Each new ticket is triaged on its own; this one gets no brief.
+   - **`needs-grill`:** post triage notes (template below) with the open questions under "What we still need", keep `needs-triage`, and tell the maintainer to run `/grill-with-docs` on this issue. `grill-with-docs` starts from those questions and writes the brief. Stop here.
+   - **`needs-info`:** go to step 5 with `needs-info`.
+   - **`ready-for-agent`:** go to step 5.
 
 5. **Apply the outcome:**
-   - `ready-for-agent`: draft the agent brief ([AGENT-BRIEF.md](AGENT-BRIEF.md)), with numbered criteria `AC1`, `AC2`, ... and `Seams under test: to be agreed`. Run the **readiness check** (below) on the draft, then post it with its `Readiness` line.
+   - `ready-for-agent`: post an agent brief ([AGENT-BRIEF.md](AGENT-BRIEF.md)), with numbered criteria `AC1`, `AC2`, ..., `Seams under test: to be agreed`, and `Readiness: ready-for-agent`.
    - `ready-for-human`: same structure as an agent brief, but note why it can't be delegated (judgment calls, external access, design decisions, manual testing).
-   - `needs-info`: post triage notes (template below).
+   - `needs-info`: post triage notes (template below) with the missing facts as questions.
    - For `wontfix`, close the issue, with the comment depending on *why*:
      - **Already implemented**: the change already exists in the codebase. Point to where it lives; do **not** write to `.out-of-scope/` (that KB is for *rejected* requests, not built ones).
      - **Rejected (bug)**: give a polite explanation, then close.
      - **Rejected (enhancement)**: write to `.out-of-scope/`, link to it from a comment, then close ([OUT-OF-SCOPE.md](OUT-OF-SCOPE.md)).
    - `needs-triage`: apply the role. Optional comment if there's partial progress.
 
-## Readiness check
+## Assessment
 
-Jev, TypeSafe's model, answers one question about the drafted brief: is it enough for an AFK agent? Call the Skill tool with "ask-jev" and follow its protocol (pick first, balanced evidence, the reread, the Request command, the 0.9 rule, at most one correction, Trial bug reports), with these differences:
+Step 2 judges the issue itself, before any brief exists.
 
-- **State.** `project` and `decision` as `ask-jev` describes, plus `"brief"`: the drafted brief verbatim, without its `Readiness` line. `facts` hold observations with sources: the step 3 verification result, the step 1 redundancy and prior-rejection results, each domain term the brief uses that `GLOSSARY.md` lacks, each open question left in the issue thread. Your own recommendation stays out.
-- **Questions.** Only `pick` and `pick_check`. `pick` instructions: "Can an AFK coding agent implement this issue from the brief alone, without asking anyone a question?" Options, keyed `o1`..`o4`:
-  - "Hand the brief to an agent as written."
-  - "Settle open design questions with the maintainer first."
-  - "Ask the reporter for the missing facts first."
-  - "None of the listed options is right."
-- **Result.** The options map to `ready-for-agent`, `needs-grill` and `needs-info`. When the 0.9 rule accepts Jev's answer, the brief gets `Readiness: <state> (Jev conf <confidence>)`. Otherwise show the maintainer Jev's answers next to your step 1 pick; the brief gets `Readiness: <maintainer's choice> (maintainer; Jev <state> conf <confidence>)`.
-- **Jev unavailable.** No key, no network, or an error left after the retries: write `Readiness: ? (Jev unavailable: <reason>)` and let the maintainer decide. Triage goes on; this case is not a Trial bug report.
+**Size.** The issue is too large when it needs more than one PR, or bundles more than one independent user story. One issue is one vertical slice: one `implement` branch, one PR.
 
-The readiness verdict never changes a label by itself. The maintainer confirms the label as in step 2:
+**Readiness.** Answer each check from the issue, its thread and the codebase:
 
-- `ready-for-agent`: apply the label and post the brief.
-- `needs-grill`: post the brief, keep `needs-triage`, and tell the maintainer to run `/grill-with-docs` on this issue before `/implement`. `grill-with-docs` updates this brief in place.
-- `needs-info`: post triage notes (template below) with the missing facts as questions, and apply `needs-info`.
+- every behaviour the issue asks for can become one observable acceptance criterion a test or a reviewer can check;
+- every domain term it uses is defined in `GLOSSARY.md` or in the issue;
+- no design question is left open: one obvious way to meet each behaviour, or a decision already recorded;
+- the reporter's side is complete: steps to reproduce, the expected result, the environment, where they apply.
+
+The result follows from the failing checks:
+
+- all pass: `ready-for-agent`;
+- any of the first three fails: `needs-grill`, with each open question listed;
+- only the last fails: `needs-info`, with each missing fact listed.
+
+The result is a recommendation; the maintainer confirms the label.
 
 ## Quick state override
 

@@ -40,10 +40,13 @@ installed. Skills not listed here are unchanged and still come from upstream.
   verifier per hypothesis tries to refute it. A hard baseline of rule
   violations applies unless a repo turns an item off in `CODING_STANDARDS.md`.
 - `triage` opens each ticket with a short plain-language summary of what it is
-  about and what the work requires. It adds a `debt` category, numbered acceptance criteria (`AC1`, `AC2`)
-  and a readiness check through the `ask-jev` skill. The agent brief gains
-  `Seams under test`, `Decisions` and `Readiness` fields.
-- `grill-with-docs` writes each question in ASD-STE100 Simplified Technical
+  about and what the work requires. It adds a `debt` category and numbered
+  acceptance criteria (`AC1`, `AC2`). Before any brief it assesses the issue:
+  too large for one PR goes to `/to-tickets`, open design questions go to
+  `needs-grill`, missing reporter facts go to `needs-info`. The agent brief
+  gains `Seams under test`, `Decisions` and `Readiness` fields.
+- `grill-with-docs` starts from the open questions in the triage notes.
+  It writes each question in ASD-STE100 Simplified Technical
   English and updates the issue's agent brief once the decisions are settled.
 - `tdd` treats the brief's test criteria as agreed seams and ends with a
   plain-language report: problem, solution, example, files, touched tests.
@@ -60,15 +63,15 @@ installed. Skills not listed here are unchanged and still come from upstream.
 These skills call upstream skills from
 [mattpocock/skills](https://github.com/mattpocock/skills), so install those too:
 
-- `grilling`: called by `grill-with-docs` and `triage`.
-- `domain-modeling`: called by `grill-with-docs` and `triage`.
+- `grilling`: called by `grill-with-docs`.
+- `domain-modeling`: called by `grill-with-docs`.
 - `codebase-design`: called by `tdd`.
+- `to-tickets`: suggested by `triage` for an issue too large for one PR.
 - `writing-for-agents`: called by `retro`.
 
 Some steps also name tools from the author's own setup that are not published
 here. The skills still run without them; the step that names one is skipped.
 
-- `ask-jev` skill: the readiness check in `triage`.
 - `garden` skill: the debt ticket format in `triage` and `retro`.
 - `commit-gate` hook: `code-review` keeps verifier tests out of the main
   working tree so the hook does not block the next commit.
