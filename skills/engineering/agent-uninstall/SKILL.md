@@ -10,7 +10,7 @@ Run:
 
 ```sh
 npx skills remove -g -y \
-  agent-code-review agent-codebase-design agent-domain-modeling \
+  agent-ci agent-code-review agent-codebase-design agent-domain-modeling \
   agent-grill-with-docs agent-grilling agent-implement \
   agent-lplan agent-pr agent-retro \
   agent-setup agent-tdd agent-to-tickets \

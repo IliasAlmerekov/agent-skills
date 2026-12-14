@@ -20,7 +20,9 @@ The executor copies whatever pattern the dispatch brief names, so the pattern mu
 
 Pick the **proof** for each acceptance criterion from the kind of change (see **Proof** below), and read `docs/agents/verification.md`: the Exec prefix, the Autofix and Lint commands, where the tests live, how to start and drive the app, the property-testing library, and the checks a human makes. When the file is missing, ask the user once and offer to write it from the `agent-setup` template. When it has no Checks section, take the Autofix and Lint commands from the repo's scripts (`package.json` or `composer.json` scripts, a `Makefile`, the CI workflow); when the repo has none, ask the user once. Done when every criterion has a proof.
 
-Size the change. A **small** change touches one source file, about 30 changed lines, and no user scenario. For a small change you are the executor: write the code yourself with `agent-tdd`, following the dispatch brief you would have sent, then continue at step 4 and run the simplify pass and the fixes of step 6 yourself. Every other change goes to an executor.
+Check the brief against [change risk](../agent-triage/risk.md), including older briefs with no risk field. Put the level, failure and required checks in the dispatch brief and report. Run those checks alongside criterion proofs and repeat affected checks after fixes.
+
+Size the change. Only Low and Medium qualify for direct execution. A **small** change touches one source file, about 30 changed lines, and no user scenario. For a small change you are the executor: write the code yourself with `agent-tdd`, following the dispatch brief you would have sent, then continue at step 4 and run the simplify pass and the fixes of step 6 yourself. Every other change goes to an executor.
 
 ## 2. Executor
 
@@ -75,17 +77,17 @@ Check its report again as in step 3. Fix a leftover too small to brief (a whites
 
 Report to the user in the shape of the [`agent-tdd` Report](../agent-tdd/SKILL.md#report) section (problem, solution, one example, files), then add the facts only this run has: commits, what each finding became, verification results (each `unverified` criterion named), the `debt` candidates from the simplify pass, and how to test the change. Push and open a PR only when asked.
 
-Close the report with a **Review handoff** block, so the user can run a second review in a fresh session that never sees this one. Suggest running it on a model from a different family than this run (Claude, GPT/Codex, Gemini): a reviewer from the same model shares this run's blind spots.
+### Manual second review
 
-```
-Review handoff
-Range: <branch>, base <git merge-base origin/main HEAD>, HEAD <sha>
-Spec: <ticket reference or spec path>
-Touched tests: <each pre-existing test file the executor changed, or "none">
-Command: /agent-code-review origin/main, spec: <ticket reference or spec path>
+After the automatic first review and fixes, give the user this handoff. The user starts a clean session in another model family. Never launch the second pass yourself. Name the family that wrote the code, including delegated work. A different GPT version or client still counts as GPT. For GPT use Claude or Gemini, for Claude use GPT or Gemini, for Gemini use GPT or Claude.
+
+```text
+/agent-code-review second-pass base=<merge-base SHA> head=<HEAD SHA> author-family=<family>
+Spec: <original ticket and accepted requirements including numbered criteria>
+Standards: <repo standards paths>
 ```
 
-Take the base from the repo's default branch on `origin` when it is not `main`. The block carries only these facts: the second reviewer forms its own view from the diff and the spec.
+Resolve the merge base against the actual default branch. Exclude implementation notes, commit messages and first-pass findings. Keep the second pass pending until the user returns a report for this range from another family. Apply confirmed fixes in the implementation session, rerun affected proofs and project checks, and have the independent reviewer check the fixes. After two unsuccessful fix rounds, report the remaining failure and ask the maintainer to decide. Before shipping, require both reviews for every risk level and explicit push authorization. After opening a PR, use `agent-ci` to follow its checks.
 
 ## Proof
 

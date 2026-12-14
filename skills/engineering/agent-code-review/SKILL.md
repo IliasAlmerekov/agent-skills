@@ -13,6 +13,12 @@ All axes run as **parallel sub-agents** so they don't pollute each other's conte
 
 The issue tracker should have been provided to you. If not, tell the user to run `/agent-setup`.
 
+## Manual second pass
+
+For `second-pass`, the user must start a fresh session. Verify the actual model family differs from the code author's family, including for all review subagents. If the families overlap or this session saw implementation or first-review reasoning, request a clean review with another family. If the family is unknown, ask the user to confirm it. Keep the pass pending until these conditions hold.
+
+Replace steps 1 and 2 with this check. Resolve the supplied base and head SHAs, check that HEAD matches the supplied head and the base is its ancestor. Use a clean checkout and a nonempty `git diff <base> <head>`. Stop on mismatch. Use only the original ticket, accepted criteria, standards and pinned diff as review inputs. Trace relevant code at those revisions. Omit commit lists from every brief and skip prior discussion, review reports and implementation history. Report both SHAs and reviewer family with the findings. Return fixes to the implementation session.
+
 ## Process
 
 ### 1. Pin the fixed point
@@ -70,13 +76,13 @@ Issue the Standards, Spec and Bugs hunter calls together, in the foreground, and
 
 **Standards sub-agent prompt** should include:
 
-- The full diff command and commit list.
+- The full diff command. Include the commit list only outside a manual second pass.
 - The list of standards-source files you found in step 3, **plus the hard baseline and the smell baseline from step 3** pasted in full (the sub-agent has no other access to them).
 - The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); (b) every hard-baseline violation: name the item and quote the hunk; and (c) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, hard-baseline breaches are always hard unless `CODING_STANDARDS.md` explicitly turns the item off, and baseline smells are always judgement calls that a documented repo standard overrides. Skip anything tooling enforces. Under 400 words."
 
 **Spec sub-agent prompt** should include:
 
-- The diff command and commit list.
+- The diff command. Include the commit list only outside a manual second pass.
 - The path or fetched contents of the spec.
 - The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding, and cite its acceptance criterion id (`AC2`) when the spec numbers them. Under 400 words."
 
@@ -84,14 +90,16 @@ If the spec is missing, skip the Spec sub-agent and note this in the final repor
 
 ### 4b. Bugs axis: hunters, then verifiers
 
-The Bugs axis finds logic errors that neither Standards nor Spec looks for. It runs in two stages, every sub-agent in a fresh context window. Each one gets only the diff command, the commit list and the spec; the implementer's summary and reasoning stay out. In Claude Code, spawn hunters and verifiers with `model: "sonnet"`: each works on one narrow question. The Standards and Spec sub-agents inherit the session model.
+The Bugs axis finds logic errors that neither Standards nor Spec looks for. It runs in two stages, every sub-agent in a fresh context window. Each one gets only the diff command and the spec; the implementer's summary and reasoning stay out. In Claude Code, spawn hunters and verifiers with `model: "sonnet"`: each works on one narrow question. The Standards and Spec sub-agents inherit the session model.
 
-**Stage 1: hunters.** Spawn these alongside the Standards and Spec sub-agents. For a diff under 50 changed lines, spawn only the first hunter.
+**Stage 1: hunters.** Inspect the diff and affected callers. Launch only matching hunters alongside Standards and Spec, even for one changed line. Combine overlapping questions and report the selected roles. For prose-only edits with no behavior or contract impact, report Bugs as inapplicable.
 
-- **Logic and edge cases:** off-by-one, null/undefined paths, empty collections, wrong conditions, unhandled states.
-- **Async and state:** race conditions, stale closures, missing cleanup, effects that run twice, unawaited promises, swallowed errors.
-- **Security and data:** unvalidated input, injection, secrets, data leaking across users or tenants.
-- **Cross-file consistency:** callers of a changed function or type that were not updated, contracts broken outside the diff.
+- **Logic** for changed decisions, calculations, empty inputs and boundary cases.
+- **State** for asynchronous work, stale results, cancellation, retries and competing writes.
+- **Data** for storage, transaction boundaries, migrations, partial failure and lost updates.
+- **Security** for input validation, authorization, secrets and tenant isolation.
+- **Compatibility** for changed contracts, existing callers, old records and configuration.
+- **Regression** for shared paths, removed branches and previously supported scenarios affected by the diff.
 
 Hunter brief: "Report at most 8 hypotheses. Each: id, file:line, the failure in one sentence, the concrete input or sequence that triggers it, and the expected vs actual result. Report only failures this diff causes. The failing line may be outside the diff when a changed contract breaks unchanged code; then cite both the failing line and the changed line that causes it. Leave out anything a linter or the typechecker catches, style, and pre-existing issues. Zero hypotheses is a valid answer."
 
@@ -101,7 +109,7 @@ Hunter brief: "Report at most 8 hypotheses. Each: id, file:line, the failure in 
 
 When a hypothesis can only be confirmed by running code, spawn that verifier with `isolation: "worktree"`: it writes the failing test there and returns the test's code and its failing output as text. A test left in the main working tree would block the next commit through the global `commit-gate` hook.
 
-Drop REFUTED. List each failing test a verifier returned as a proposed regression test.
+Report the count of distinct REFUTED hypotheses for retro, then omit their details. List each failing test a verifier returned as a proposed regression test.
 
 ### 5. Aggregate
 

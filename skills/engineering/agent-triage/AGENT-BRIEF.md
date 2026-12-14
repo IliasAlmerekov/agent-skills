@@ -69,6 +69,8 @@ Be specific about edge cases and error conditions.
 - [ ] AC2: Specific, testable criterion 2
 - [ ] AC3: Specific, testable criterion 3
 
+**Risk:** <level, failure and checks from [risk.md](risk.md)>
+
 **Seams under test:** to be agreed
 (`agent-grill-with-docs` or `agent-lplan` replaces this line with one line per public interface `agent-tdd` will test at, each with what it catches.)
 

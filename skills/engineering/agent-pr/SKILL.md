@@ -9,6 +9,8 @@ metadata:
     url: "https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md"
 ---
 
+When asked to publish, verify the [manual second review](../agent-implement/SKILL.md#manual-second-review) covers the final diff. After opening the PR, follow it with `agent-ci`. Drafting a body alone grants no permission to publish.
+
 The repo's own PR format wins: when it has `.github/pull_request_template.md`, or its `AGENTS.md` prescribes a PR body, fill that and skip the template below.
 
 Otherwise, use this template for writing the PR body:

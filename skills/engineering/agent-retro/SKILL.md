@@ -30,6 +30,16 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 
 4. Present these candidates to the user, in order of severity.
 
+5. For a PR, save one local record under the repository's Git common directory at `agent-retro/<pr-number>.json`. Resolve the directory with `git rev-parse --git-common-dir`. Create the subdirectory as needed. Update the same record on reruns, preserving known evidence. Use the reviewed head SHA, or the final PR head after merge. Keep records out of tracked files. Use this shape:
+
+```json
+{"pr":42,"head":"<sha>","risk":"high","review_1_confirmed":3,"review_2_confirmed":1,"false_positives":4,"ci_failures":2,"escaped_bugs":1,"fix_iterations":2}
+```
+
+Count each distinct confirmed defect at its first discovery. Credit the second review only for new findings. Count refuted hypotheses as false positives, failed CI jobs by unique job ID, and confirmed defects first found after both reviews as escaped bugs. Count completed review or CI repair rounds once each. Use `null` for missing evidence, reserving zero for observed absence. On reruns replace counts from complete evidence instead of adding totals. Write a temporary file beside the record and atomically rename it into place. Report the saved path or any write failure.
+
+From 30 records onward, summarize the latest 50 PRs by risk, showing sample sizes and excluding unknown values per metric. Identify recurring escapes, the share of second passes finding new bugs and repeated CI failures. Propose a specific test or check for the most frequent preventable failure.
+
 ## Reference
 
 ### Implementation vs Review
