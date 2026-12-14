@@ -1,8 +1,8 @@
 # agent-skills
 
 Skills for AI coding agents. Most are forked from Matt Pocock's
-[mattpocock/skills](https://github.com/mattpocock/skills); `skills/frontend/`
-and `skills/engineering/lplan` hold skills of this repo's own. They work with any
+[mattpocock/skills](https://github.com/mattpocock/skills);
+`skills/engineering/lplan` is this repo's own. They work with any
 agent that loads `SKILL.md` files, including Claude Code, Codex, Cursor, Cline
 and Amp. Some steps name Claude Code tools such as `AskUserQuestion`,
 `SendMessage` and worktree isolation for subagents. Other agents use their own
@@ -25,13 +25,6 @@ installed. Skills not listed here are unchanged and still come from upstream.
   alternatives sit in a local HTML page with collapsed sections, linked from
   each proposal. Based on the idea of Lucas Meijer's
   [lplan](https://github.com/lucasmeijer/lucas-skills/blob/main/skills/lplan/SKILL.md).
-- `react-view-layer` keeps React components a passive view: a view model hook
-  owns state and requests, feature code renders project wrappers instead of raw
-  tags or UI-kit components, layout components own the page grid, and `Show`,
-  `LoaderGate` and slots replace nested ternaries, visibility props and prop
-  drilling. It ships an ESLint config for the mechanical rules, a block for the
-  project's `CODING_STANDARDS.md`, and starting implementations of `Show` and
-  `LoaderGate`.
 
 ## What changed in the forked skills
 
