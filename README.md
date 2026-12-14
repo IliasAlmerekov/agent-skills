@@ -40,4 +40,14 @@ Install the full bundle, then run `/agent-setup` in your project. The `agent-` n
 npx skills add IliasAlmerekov/agent-skills -g
 ```
 
+## Uninstall
+
+Run `/agent-uninstall` in your agent, or remove the global bundle from your terminal.
+
+```sh
+npx skills remove IliasAlmerekov/agent-skills -g
+```
+
+This removes all skills tracked under this repository. Other skills and project settings stay in place.
+
 [PR credits](skills/engineering/agent-pr/CREDITS.md) · [MIT license](LICENSE)
