@@ -14,6 +14,8 @@ Before dispatching, put the work on its own branch: keep the current branch when
 
 Read enough of the code to write the **dispatch brief**: this run's working order for the executor. It differs from the issue's Agent Brief, which stays durable and names no files; the dispatch brief names `file:line`. Done when you can name the code paths the spec touches, the existing pattern the change should copy, and the tests that show the house style.
 
+Choose the smallest change that satisfies the brief and preserves existing behavior. Trace affected callers, tests, fixtures, and config before choosing the scope. For a bug, check all callers of the affected function and fix the root cause where the behavior is shared. Prefer the project's existing code and conventions, then a standard library or platform feature, then an installed dependency. Write new code for what remains. Keep validation, error handling, security, and accessibility intact.
+
 The executor copies whatever pattern the dispatch brief names, so the pattern must be **clean**: it passes the repo's lint and typecheck with no suppression or baseline entry, and breaks nothing in the `agent-code-review` hard baseline. When the nearest pattern is debt, name it in the dispatch brief as a trap ("don't copy `X`; copy `Y`"). When no clean pattern exists, tell the user before dispatching.
 
 Pick the **proof** for each acceptance criterion from the kind of change (see **Proof** below), and read `docs/agents/verification.md`: the Exec prefix, the Autofix and Lint commands, where the tests live, how to start and drive the app, the property-testing library, and the checks a human makes. When the file is missing, ask the user once and offer to write it from the `agent-setup` template. When it has no Checks section, take the Autofix and Lint commands from the repo's scripts (`package.json` or `composer.json` scripts, a `Makefile`, the CI workflow); when the repo has none, ask the user once. Done when every criterion has a proof.
@@ -27,6 +29,7 @@ Spawn one background `general-purpose` agent with `model: "gpt-6.1-terra"` and `
 - repo path, branch (it stays on it: no new branch, no worktree, no stash), how commands run (the Exec prefix from `docs/agents/verification.md`), and the skills to load: the language skills and `agent-tdd`;
 - the spec pointer (the read command), that the Agent Brief is the contract, and which parts are already done elsewhere;
 - the code paths and the pattern to copy as `file:line`, and the test harness to use, by name;
+- the smallest complete change, what it reuses, and the callers and checks it must cover;
 - the traps you found: debt patterns not to copy, shared call sites that must stay unchanged, adjacent tickets that are out of scope;
 - open decisions: the executor settles a choice that stays inside the change and lists it in the report; it stops and returns a question when a choice changes behavior a user sees, a public API, or a stored data shape;
 - `agent-tdd` questions: wherever `agent-tdd` says to ask the user (a seam, a test that looks wrong, a change to an existing test), the executor stops and returns the question;

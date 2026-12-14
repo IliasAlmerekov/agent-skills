@@ -15,6 +15,8 @@ Write each question's brief (grilling's step 1) as a **re-pitch**: plain bullets
 - **Proposal**: the fix you recommend, and why.
 - **Options**: each alternative in one line, with its main cost.
 
+Recommend the smallest proposal that satisfies the requirements settled so far. Ask about any open requirement that could change the scope or make a larger design necessary.
+
 Then post the options through `AskUserQuestion` as grilling describes.
 
 ## Update the brief

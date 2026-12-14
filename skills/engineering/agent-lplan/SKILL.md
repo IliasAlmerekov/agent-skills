@@ -18,6 +18,8 @@ Then read code until it stops improving your proposals: the idiomatic approach i
 
 You build alignment by writing the answer to each question you would ask, as a **proposal**.
 
+Recommend the smallest design that meets the acceptance criteria. Point to existing code the plan can reuse. Include new abstractions, options, or dependencies only when a requirement needs them.
+
 - Number proposals `1`, `2`, `3`. Each has a one-paragraph statement in the glossary's ubiquitous language, and a **background**: a title like "Why not redis?", the rationale, then "Alternatives:" lettered `A`, `B`, `C`.
 - Order proposals by how much of the plan would change if the maintainer pushed back, most first.
 - Aim for 4–10 per round. Leave later-stage choices for later rounds.

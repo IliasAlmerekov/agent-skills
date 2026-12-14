@@ -2,7 +2,7 @@
 
 # Agent skills
 
-A hybrid workflow for coding agents. It combines forks of [Matt Pocock's skills](UPSTREAM.md), [Lucas Meijer's lplan and simplify prompt](https://github.com/lucasmeijer/lucas-skills), and [Ponytail's approach](https://github.com/DietrichGebert/ponytail) of making the smallest complete change.
+A hybrid workflow for coding agents. It combines forks of [Matt Pocock's skills](UPSTREAM.md), [Lucas Meijer's lplan and simplify prompt](https://github.com/lucasmeijer/lucas-skills), and [Dietrich Gebert's Ponytail principle](https://github.com/DietrichGebert/ponytail/blob/main/skills/ponytail/SKILL.md). The planning, implementation, and review skills use it to keep each change as small as the task allows.
 
 ## How it works
 
