@@ -20,42 +20,62 @@ You build alignment by writing the answer to each question you would ask, as a *
 
 Recommend the smallest design that meets the acceptance criteria. Point to existing code the plan can reuse. Include new abstractions, options, or dependencies only when a requirement needs them.
 
-- Number proposals `1`, `2`, `3`. Each has a one-paragraph statement in the glossary's ubiquitous language, and a **background**: a title like "Why not redis?", the rationale, then "Alternatives:" lettered `A`, `B`, `C`.
+- Number proposals `1`, `2`, `3`. Each has a short title, a statement of one or two sentences in the glossary's ubiquitous language, its trade-offs, and one to three alternatives lettered `A`, `B`, `C`.
 - Order proposals by how much of the plan would change if the maintainer pushed back, most first.
-- Aim for 4–10 per round. Leave later-stage choices for later rounds.
+- Write up to 4 per round, so one dialog holds the round. Leave later-stage choices for later rounds.
 - The plan covers everything the brief needs: the acceptance criteria `AC1`, `AC2`, ..., the seams under test with what each catches, and the design decisions.
 - A proposal stays open until the maintainer accepts it; then it is a **decision**.
 
-The maintainer replies tersely; read their intent. When they push back on a proposal, assume they have not read past it: renumber and rewrite the proposals after it freely.
+The maintainer replies tersely; read their intent. When they push back on a proposal, reopen every later proposal that the change affects, even one they accepted in the same dialog.
 
 Open every reply after feedback with one line: how you read the decision, and the tally of proposals still open. Then the next round, carrying every open proposal forward.
 
-The first round ends with this table, rendered as a Markdown table. Later rounds omit it.
+### Format
+
+The maintainer scans a round in the terminal, where plain prose is one colour and tires them. Colour comes from Markdown: a `diff` block renders `+` lines green and `-` lines red, and inline code gets an accent. Print each proposal in this shape, with a rule (`---`) between proposals:
+
+````markdown
+### 1. <Title>
+
+<Statement, with `identifiers`, `paths` and `AC1` ids in inline code.>
+
+```diff
++ <what it gains, 10 words at most>
+- <what it costs, 10 words at most>
+```
+````
+
+Give each proposal one to three trade-off lines. Alternatives appear only in the dialog.
+
+### Dialog
+
+End the round by calling `AskUserQuestion` with one question per proposal:
+
+- `header`: the number and a keyword, 12 characters at most, like `1 Storage`.
+- `question`: the proposal restated in one sentence, so it reads without the text above.
+- `options`: first `Accept (Recommended)`, with the main reason as its description. Then one option per alternative, labelled `A: <name>`, with the cost that ruled it out as its description.
+
+The dialog adds a free-text answer by itself. Read text there as pushback or a question about that proposal.
+
+### Typed replies
+
+Without `AskUserQuestion`, list each proposal's lettered alternatives under its `diff` block, and end the first round with this table. Read the same replies whenever the maintainer types them instead of choosing:
 
 | Reply | Meaning |
 | --- | --- |
 | `accept` | Accepts all proposals. |
-| `accept, but I don't know about 4..` | Accepts only 1, 2 and 3. Assumes you have not read 5, 6 or 7. |
-| `3b` | Accepts 1 and 2, rejects 3, and chooses alternative 3b instead. Assumes you have not read 4, 5 or 6. |
-| `implement` | Accepts all proposals, writes the brief, and hands off to `/agent-implement`. |
-
-### Fold-outs
-
-The background stays one click away, so the round reads as proposals alone. Keep every HTML tag out of the reply text: the terminal shows it raw.
-
-1. Copy `fallback-render.html` from this skill's folder to `/tmp/lplan/<issue-or-slug>/round-<N>.html` and fill it: one section per proposal, background collapsed.
-2. In the reply, write each proposal's statement, followed by a link to its anchor, `file:///tmp/lplan/<slug>/round-<N>.html#p<N>`.
-
-Under WSL the Windows browser opens the file through `file://wsl.localhost/<distro>/tmp/...`, where `<distro>` is `$WSL_DISTRO_NAME`. Link that form.
+| `accept, but I don't know about 3..` | Accepts only 1 and 2. Assumes they have not read 4. |
+| `3b` | Accepts 1 and 2, rejects 3, and chooses alternative 3b instead. Assumes they have not read 4. |
+| `implement` | Accepts all proposals, writes the spec, and hands off to `/agent-implement`. |
 
 ## 3. Assumption sweep
 
-Rounds end when every proposal is a decision. Then list every choice the plan relies on that no proposal stated: defaults you picked, behaviour you inferred from code, edge cases you settled in passing. Each one becomes a proposal in a final round.
+Rounds end when every proposal is a decision. Then list every choice the plan relies on that no proposal stated: defaults you picked, behaviour you inferred from code, edge cases you settled in passing. Each one becomes a proposal in the final rounds.
 
-Done when that round is accepted and every "What we still need" question, acceptance criterion and seam is a decision.
+Done when those rounds are accepted and every "What we still need" question, acceptance criterion and seam is a decision.
 
-## 4. Update the brief
+## 4. Write the spec
 
-Follow the "Update the brief" section of [grill-with-docs](../agent-grill-with-docs/SKILL.md), with one change: **Readiness** reads `ready-for-agent (lplan)`.
+When the sweep is done, ask in a last dialog whether to write the spec and hand off to `/agent-implement`, or keep refining. The first choice means `implement`.
 
-After `implement`, list the sweep's assumptions in your reply as accepted, update the brief, then tell the maintainer to run `/agent-implement` on the issue.
+After `implement`, list the sweep's assumptions in your reply as accepted and call the Skill tool with "agent-to-spec". The readiness mark is `(lplan)`. Then tell the maintainer to run `/agent-implement` on the issue.

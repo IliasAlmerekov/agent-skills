@@ -74,7 +74,7 @@ Be specific about edge cases and error conditions.
 **Seams under test:** to be agreed
 (`agent-grill-with-docs` or `agent-lplan` replaces this line with one line per public interface `agent-tdd` will test at, each with what it catches.)
 
-**Decisions:** (added by `agent-grill-with-docs` or `agent-lplan`, one line per settled design decision, with links to ADRs and `GLOSSARY.md` entries)
+**Decisions:** (added by `agent-grill-with-docs` or `agent-lplan`, one line per settled design decision with its reason, and links to ADRs and `GLOSSARY.md` entries)
 
 **Out of scope:**
 - Thing that should NOT be changed or addressed in this issue

@@ -26,6 +26,7 @@ These copies come from the local installation of Matt Pocock's skills. The folde
 | `agent-domain-modeling` | `skills/engineering/domain-modeling/SKILL.md` | `ea30ee454ba264543dbe40737973b1a5afb9f0e6` |
 | `agent-codebase-design` | `skills/engineering/codebase-design/SKILL.md` | `4cbe1c131e1ea54109cb1e4e5f3c505810db6606` |
 | `agent-writing-for-agents` | `skills/productivity/writing-for-agents/SKILL.md` | `ad2925850efb8973a72d2e666f7a975f9a2d4a9b` |
+| `agent-to-spec` | `skills/engineering/to-spec/SKILL.md` | `136b9651747cfccbfbb7c50a6b0dfb757e7547d2` |
 | `agent-to-tickets` | `skills/engineering/to-tickets/SKILL.md` | `2dee20ad722a31c04ededf9f2d83842473573045` |
 
 ## Pulling in upstream changes

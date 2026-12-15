@@ -13,7 +13,7 @@ npx skills remove -g -y \
   agent-ci agent-code-review agent-codebase-design agent-domain-modeling \
   agent-grill-with-docs agent-grilling agent-implement \
   agent-lplan agent-pr agent-retro \
-  agent-setup agent-tdd agent-to-tickets \
+  agent-setup agent-tdd agent-to-spec agent-to-tickets \
   agent-triage agent-uninstall agent-writing-for-agents
 ```
 

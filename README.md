@@ -6,7 +6,7 @@ Take a ticket from triage to merge with two code reviews. The agent runs the fir
 
 ## Get started
 
-Install all 16 skills globally.
+Install all 17 skills globally.
 
 ```sh
 npx skills add IliasAlmerekov/agent-skills -g
@@ -20,6 +20,8 @@ Open your project and run `/agent-setup` once. It records your issue tracker, la
 2. **Plan if needed.** If the ticket is ready, skip to implementation. Otherwise choose a planning skill.
    - `/agent-grill-with-docs` asks you to settle requirements and design when there’s little relevant code.
    - `/agent-lplan` reads existing code and proposes a plan for approval when the project already has a pattern to follow.
+
+   In Claude Code, both show short colored rounds and let you pick answers from a list. After you approve the plan, `/agent-to-spec` writes it to the ticket as the agent brief that `/agent-implement` reads.
 3. **Implement.** Run `/agent-implement #42`. It tests each acceptance criterion, simplifies the diff, runs the first review and fixes confirmed bugs.
 4. **Review independently.** Paste the `/agent-code-review second-pass` handoff into a fresh session. If GPT wrote the code, use Claude or Gemini. Share only the handoff so the reviewer forms an independent opinion.
 5. **Fix and publish.** Return findings to the original session. Verify fixes with the independent reviewer. Use `/agent-pr` for the PR description and explicitly request the push and PR.
@@ -35,8 +37,9 @@ Both reviews check project standards and ticket requirements. The diff determine
 | Skill | Calls or recommends | Reads |
 | --- | --- | --- |
 | `agent-triage` | `agent-grill-with-docs` or `agent-lplan` for planning, `agent-to-tickets` for large tickets | Issue tracker, triage labels, domain docs, brief templates |
-| `agent-grill-with-docs` | `agent-grilling`, `agent-domain-modeling` | Triage notes and agent brief |
-| `agent-lplan` | `agent-domain-modeling` | Triage notes, relevant code, and the brief update rules in `agent-grill-with-docs` |
+| `agent-grill-with-docs` | `agent-grilling`, `agent-domain-modeling`, `agent-to-spec` | Triage notes and agent brief |
+| `agent-lplan` | `agent-domain-modeling`, `agent-to-spec` | Triage notes and relevant code |
+| `agent-to-spec` | None | Settled decisions, brief template and risk levels in `agent-triage` |
 | `agent-implement` | `agent-tdd`, `agent-code-review` | Agent brief, issue tracker, and verification settings |
 | `agent-tdd` | `agent-codebase-design` when the test interface is open | Agent brief |
 | `agent-code-review` | Bug hunters and independent verifiers | Diff, spec, and coding standards |
@@ -57,7 +60,7 @@ npx skills remove -g \
   agent-ci agent-code-review agent-codebase-design agent-domain-modeling \
   agent-grill-with-docs agent-grilling agent-implement \
   agent-lplan agent-pr agent-retro \
-  agent-setup agent-tdd agent-to-tickets \
+  agent-setup agent-tdd agent-to-spec agent-to-tickets \
   agent-triage agent-uninstall agent-writing-for-agents
 ```
 
