@@ -4,7 +4,7 @@ description: "Implement a piece of work based on a spec or set of tickets."
 disable-model-invocation: true
 ---
 
-Implement the work described by the user in the spec or tickets. You are the dispatcher: an executor subagent writes the code, reviewer subagents review it, and you brief, check, and route between them.
+Implement the work described by the user in the spec or tickets. You are the dispatcher: an executor subagent writes the code, reviewer subagents review it, and you brief, check, and route between them. In a **direct run** (step 1) you are the executor too.
 
 ## 1. Spec and branch
 
@@ -12,7 +12,9 @@ If the user passes a ticket reference, fetch it with the read command in the rep
 
 Before dispatching, put the work on its own branch: keep the current branch when it is unmerged, not the default branch, and already holds the ticket's prerequisites; otherwise branch from the up-to-date default branch. Follow the repo's branch rules (`AGENTS.md`), including its worktree policy.
 
-Read enough of the code to write the **dispatch brief**: this run's working order for the executor. It differs from the issue's Agent Brief, which stays durable and names no files; the dispatch brief names `file:line`. Done when you can name the code paths the spec touches, the existing pattern the change should copy, and the tests that show the house style.
+When the ticket holds an **Execution Plan** and the risk is Low or Medium, the plan is your dispatch brief. Run `git diff --stat <Read at SHA> HEAD -- <files the plan names>`. For each file that changed, or for all of them when the SHA is unknown, reread the code and correct the plan's references. Read beyond the plan only where a step needs it. The Agent Brief wins wherever the two disagree.
+
+Without a plan, read enough of the code to write the **dispatch brief**: this run's working order for the executor. It differs from the issue's Agent Brief, which stays durable and names no files; the dispatch brief names `file:line`. Done when you can name the code paths the spec touches, the existing pattern the change should copy, and the tests that show the house style.
 
 Choose the smallest change that satisfies the brief and preserves existing behavior. Trace affected callers, tests, fixtures, and config before choosing the scope. For a bug, check all callers of the affected function and fix the root cause where the behavior is shared. Prefer the project's existing code and conventions, then a standard library or platform feature, then an installed dependency. Write new code for what remains. Keep validation, error handling, security, and accessibility intact.
 
@@ -22,7 +24,16 @@ Pick the **proof** for each acceptance criterion from the kind of change (see **
 
 Check the brief against [change risk](../agent-triage/risk.md), including older briefs with no risk field. Put the level, failure and required checks in the dispatch brief and report. Run those checks alongside criterion proofs and repeat affected checks after fixes.
 
-Size the change. Only Low and Medium qualify for direct execution. A **small** change touches one source file, about 30 changed lines, and no user scenario. For a small change you are the executor: write the code yourself with `agent-tdd`, following the dispatch brief you would have sent, then continue at step 4 and run the simplify pass and the fixes of step 6 yourself. Every other change goes to an executor.
+Choose who writes the code. Only Low and Medium qualify for a direct run, in either of two cases:
+
+- the ticket holds an Execution Plan;
+- the change is **small**: one source file, about 30 changed lines, and no user scenario.
+
+In a direct run, write the code yourself with `agent-tdd`, one plan step at a time, each with its check green and its own commit before the next. The executor rules in step 2 bind you: where the executor returns a question, ask the user. Then continue at step 3 against your own work, and run the simplify pass and the fixes of step 6 yourself. The reviewers stay fresh subagents.
+
+Stop a direct run when the code contradicts the brief, or when the same check still fails after two fix attempts. Commit nothing broken; tell the user the step, the failing output and what you tried, and recommend continuing on a higher-tier model.
+
+Every other change goes to an executor.
 
 ## 2. Executor
 

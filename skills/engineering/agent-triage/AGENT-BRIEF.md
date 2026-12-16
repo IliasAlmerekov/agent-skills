@@ -34,6 +34,8 @@ Number the criteria `AC1`, `AC2`, ... so tests, commits, proofs, review findings
 - **Good:** "Running `gh issue list --label needs-triage` returns issues that have been through initial classification"
 - **Bad:** "Triage should work correctly"
 
+Give each criterion one worked example with concrete values: the input or starting state, then the exact result. Where the criterion has a boundary or an error case, the example shows that case. An executor without an example invents one.
+
 ### Rules the brief bends
 
 Check the desired behavior against the repo's documented coding standards. When it breaks a rule (a looser schema, a skipped test, an exempt file), the brief names the rule and adds an acceptance criterion: record the exception where the rule lives, with its reason and the event that ends it. The reviewer reads the standards, not the brief, so an unrecorded exception comes back as a violation.
@@ -41,6 +43,8 @@ Check the desired behavior against the repo's documented coding standards. When 
 ### Explicit scope boundaries
 
 State what is out of scope. This prevents the agent from gold-plating or making assumptions about adjacent features.
+
+**Must stay unchanged** is the other boundary: existing behavior next to the change that a plausible implementation could break. Name each one so a test or a reviewer can check it.
 
 ## Template
 
@@ -66,8 +70,12 @@ Be specific about edge cases and error conditions.
 
 **Acceptance criteria:**
 - [ ] AC1: Specific, testable criterion 1
+      Example: <concrete input or state> → <exact result>
 - [ ] AC2: Specific, testable criterion 2
-- [ ] AC3: Specific, testable criterion 3
+      Example: <boundary or error case> → <exact result>
+
+**Must stay unchanged:**
+- Existing behavior the change could break, and where a user or caller sees it
 
 **Risk:** <level, failure and checks from [risk.md](risk.md)>
 
@@ -79,6 +87,8 @@ Be specific about edge cases and error conditions.
 **Out of scope:**
 - Thing that should NOT be changed or addressed in this issue
 - Adjacent feature that might seem related but is separate
+
+**Stop and ask** when the code contradicts this brief, or when a choice it leaves open changes behavior a user sees, a public API, or a stored data shape. Settle any other choice and list it in the report.
 
 **Readiness:** ready-for-agent / needs-grill / needs-info
 ```
@@ -113,9 +123,13 @@ and append "..." to indicate truncation.
 **Acceptance criteria:**
 - [ ] AC1: Descriptions under 1024 chars are unchanged
 - [ ] AC2: Descriptions over 1024 chars are truncated at the last word boundary
-      before 1024 chars
+      that leaves room for "..."
+      Example: 1018 chars, a space, then a 10-char word → the first 1018 chars + "..."
 - [ ] AC3: Truncated descriptions end with "..."
 - [ ] AC4: The total length including "..." does not exceed 1024 chars
+
+**Must stay unchanged:**
+- A description of exactly 1024 chars is kept whole
 
 **Out of scope:**
 - Changing the 1024 char limit itself

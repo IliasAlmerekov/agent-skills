@@ -21,7 +21,7 @@ Open your project and run `/agent-setup` once. It records your issue tracker, la
    - `/agent-grill-with-docs` asks you to settle requirements and design when there’s little relevant code.
    - `/agent-lplan` reads existing code and proposes a plan for approval when the project already has a pattern to follow.
 
-   In Claude Code, both show short colored rounds and let you pick answers from a list. After you approve the plan, `/agent-to-spec` writes it to the ticket as the agent brief that `/agent-implement` reads.
+   In Claude Code, both show short colored rounds and let you pick answers from a list. After you approve the plan, `/agent-to-spec` writes it to the ticket as the agent brief that `/agent-implement` reads. For Low and Medium risk it adds an execution plan, so you can plan on a strong model and run `/agent-implement` on a cheaper one.
 3. **Implement.** Run `/agent-implement #42`. It tests each acceptance criterion, simplifies the diff, runs the first review and fixes confirmed bugs.
 4. **Review independently.** Paste the `/agent-code-review second-pass` handoff into a fresh session. If GPT wrote the code, use Claude or Gemini. Share only the handoff so the reviewer forms an independent opinion.
 5. **Fix and publish.** Return findings to the original session. Verify fixes with the independent reviewer. Use `/agent-pr` for the PR description and explicitly request the push and PR.
